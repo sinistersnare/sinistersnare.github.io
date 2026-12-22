@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "title": "Coast to Coast by Bicycle",
+    "subtitle": "Field Dossier & Hypermedia Route Chronicle",
+    "route_name": "Astoria, OR → Yorktown, VA",
+    "date_range": "Summer 2025 (Sample Fixtures)",
+    "media_base_url": "./media",
+    "intro": "A traversable field archive of a cross-country bicycle tour—combining simplified GPS tracks, retroactively traced early trail miles, transparent Supernote ink pages, phone logs, and roadside photographs."
+  },
+  "inputs": {
+    "reconstructed_geojson": "raw/reconstructed-early.geojson",
+    "gpx_dir": "raw/gpx",
+    "photos_dir": "raw/photos",
+    "supernote_dir": "raw/supernote",
+    "audio_dir": "raw/audio",
+    "days_manifest": "days.json"
+  },
+  "outputs": {
+    "route_geojson": "static/tour/data/route.geojson",
+    "chronicle_json": "data/tour/chronicle.json",
+    "svg_map": "templates/partials/tour-map.svg",
+    "media_out_dir": "static/tour/media"
+  },
+  "simplify_tolerance_deg": 0.0008,
+  "force_media": true
+}

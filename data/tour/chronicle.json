@@ -1,0 +1,1990 @@
+{
+  "title": "Cross-Country Bicycle Tour",
+  "subtitle": "Potomac to Pacific — Field Dossier & Hypermedia Route Chronicle",
+  "route_name": "North Potomac, MD → San Diego, CA",
+  "date_range": "September 9, 2026 – December 9, 2026",
+  "media_base_url": "./media",
+  "intro": "A coast-to-coast bicycle tour chronicle combining retroactively traced C&O/GAP and Ohio trail miles (dashed) with recorded RideWithGPS tracks (solid) all the way to the Pacific in San Diego.",
+  "totals": {
+    "days": 70,
+    "distance_mi": 4021.7,
+    "distance_km": 6472.3,
+    "elevation_gain_ft": 93276,
+    "recorded_distance_mi": 3300.1,
+    "reconstructed_distance_mi": 721.5,
+    "states_crossed": [
+      "MD",
+      "WV",
+      "PA",
+      "OH",
+      "IN",
+      "IL",
+      "MO",
+      "KS",
+      "OK",
+      "TX",
+      "NM",
+      "AZ",
+      "CA"
+    ]
+  },
+  "days": [
+    {
+      "id": "day-01",
+      "day_number": 1,
+      "date": "2026-09-09",
+      "date_display": "September 9, 2026",
+      "title": "North Potomac → Pleasantville (C&O Canal)",
+      "location": "MD → WV",
+      "state": "WV",
+      "source": "reconstructed",
+      "summary": "47.3 miles across MD → WV (+702 ft climbing, max elevation 448 ft).",
+      "stats": {
+        "distance_mi": 47.3,
+        "distance_km": 76.1,
+        "elevation_gain_ft": 702,
+        "elevation_gain_m": 214,
+        "elevation_min_ft": 185,
+        "elevation_max_ft": 448,
+        "cumulative_mi_start": 0,
+        "cumulative_mi_end": 47.3
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_1_North Potomac -_ Pleasantville (76.2km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-02",
+      "day_number": 2,
+      "date": "2026-09-10",
+      "date_display": "September 10, 2026",
+      "title": "Pleasantville → Four Locks (C&O Canal)",
+      "location": "WV → MD",
+      "state": "MD",
+      "source": "reconstructed",
+      "summary": "47.3 miles across WV → MD (+1,220 ft climbing, max elevation 446 ft).",
+      "stats": {
+        "distance_mi": 47.3,
+        "distance_km": 76.2,
+        "elevation_gain_ft": 1220,
+        "elevation_gain_m": 372,
+        "elevation_min_ft": 282,
+        "elevation_max_ft": 446,
+        "cumulative_mi_start": 47.3,
+        "cumulative_mi_end": 94.6
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_2_Pleasantville -_ Four Locks (76.2km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-03",
+      "day_number": 3,
+      "date": "2026-09-11",
+      "date_display": "September 11, 2026",
+      "title": "Four Locks → Paw Paw / Oldtown (C&O Canal)",
+      "location": "MD",
+      "state": "MD",
+      "source": "reconstructed",
+      "summary": "45.9 miles across MD (+884 ft climbing, max elevation 557 ft).",
+      "stats": {
+        "distance_mi": 45.9,
+        "distance_km": 73.8,
+        "elevation_gain_ft": 884,
+        "elevation_gain_m": 269,
+        "elevation_min_ft": 397,
+        "elevation_max_ft": 557,
+        "cumulative_mi_start": 94.6,
+        "cumulative_mi_end": 140.5
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_3.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-04",
+      "day_number": 4,
+      "date": "2026-09-12",
+      "date_display": "September 12, 2026",
+      "title": "C&O Canal → Cumberland & Frostburg (GAP)",
+      "location": "MD",
+      "state": "MD",
+      "source": "reconstructed",
+      "summary": "48.5 miles across MD (+2,590 ft climbing, max elevation 1,947 ft).",
+      "stats": {
+        "distance_mi": 48.5,
+        "distance_km": 78,
+        "elevation_gain_ft": 2590,
+        "elevation_gain_m": 789,
+        "elevation_min_ft": 500,
+        "elevation_max_ft": 1947,
+        "cumulative_mi_start": 140.5,
+        "cumulative_mi_end": 189
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_4_to_frostburg.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-05",
+      "day_number": 5,
+      "date": "2026-09-13",
+      "date_display": "September 13, 2026",
+      "title": "Frostburg → Henry Clay Township (GAP)",
+      "location": "MD → PA",
+      "state": "PA",
+      "source": "reconstructed",
+      "summary": "46.5 miles across MD → PA (+1,801 ft climbing, max elevation 2,426 ft).",
+      "stats": {
+        "distance_mi": 46.5,
+        "distance_km": 74.8,
+        "elevation_gain_ft": 1801,
+        "elevation_gain_m": 549,
+        "elevation_min_ft": 1313,
+        "elevation_max_ft": 2426,
+        "cumulative_mi_start": 189,
+        "cumulative_mi_end": 235.5
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_5_Frostburg -_ Henry Clay Township (74.8km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-06",
+      "day_number": 6,
+      "date": "2026-09-14",
+      "date_display": "September 14, 2026",
+      "title": "Henry Clay Township → Whitsett (GAP)",
+      "location": "PA",
+      "state": "PA",
+      "source": "reconstructed",
+      "summary": "48.3 miles across PA (+1,519 ft climbing, max elevation 1,401 ft).",
+      "stats": {
+        "distance_mi": 48.3,
+        "distance_km": 77.7,
+        "elevation_gain_ft": 1519,
+        "elevation_gain_m": 463,
+        "elevation_min_ft": 790,
+        "elevation_max_ft": 1401,
+        "cumulative_mi_start": 235.5,
+        "cumulative_mi_end": 283.8
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_6_Henry Clay Township -_ Whitsett (74.1km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-07",
+      "day_number": 7,
+      "date": "2026-09-15",
+      "date_display": "September 15, 2026",
+      "title": "Whitsett → Pittsburgh (GAP Finish)",
+      "location": "PA",
+      "state": "PA",
+      "source": "reconstructed",
+      "summary": "45 miles across PA (+1,456 ft climbing, max elevation 849 ft).",
+      "stats": {
+        "distance_mi": 45,
+        "distance_km": 72.4,
+        "elevation_gain_ft": 1456,
+        "elevation_gain_m": 444,
+        "elevation_min_ft": 690,
+        "elevation_max_ft": 849,
+        "cumulative_mi_start": 283.8,
+        "cumulative_mi_end": 328.8
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (day_7_Whitsett -_ Pittsburgh (72.4km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-08",
+      "day_number": 8,
+      "date": "2026-09-17",
+      "date_display": "September 17, 2026",
+      "title": "Pittsburgh → Weirton",
+      "location": "PA → WV",
+      "state": "WV",
+      "source": "reconstructed",
+      "summary": "38.9 miles across PA → WV (+1,618 ft climbing, max elevation 1,199 ft).",
+      "stats": {
+        "distance_mi": 38.9,
+        "distance_km": 62.5,
+        "elevation_gain_ft": 1618,
+        "elevation_gain_m": 493,
+        "elevation_min_ft": 700,
+        "elevation_max_ft": 1199,
+        "cumulative_mi_start": 328.8,
+        "cumulative_mi_end": 367.7
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (pgh to weirton.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-09",
+      "day_number": 9,
+      "date": "2026-09-18",
+      "date_display": "September 18, 2026",
+      "title": "Steubenville → Leesville Hills (First Day in Ohio)",
+      "location": "OH",
+      "state": "OH",
+      "source": "reconstructed",
+      "summary": "38 miles across OH (+1,865 ft climbing, max elevation 1,302 ft).",
+      "stats": {
+        "distance_mi": 38,
+        "distance_km": 61.2,
+        "elevation_gain_ft": 1865,
+        "elevation_gain_m": 568,
+        "elevation_min_ft": 828,
+        "elevation_max_ft": 1302,
+        "cumulative_mi_start": 367.7,
+        "cumulative_mi_end": 405.7
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (first_day_in_ohio_Steubenville -_ Leesville Hills (61.2km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-10",
+      "day_number": 10,
+      "date": "2026-09-19",
+      "date_display": "September 19, 2026",
+      "title": "Leesville Hills → Clinton",
+      "location": "OH",
+      "state": "OH",
+      "source": "reconstructed",
+      "summary": "53.3 miles across OH (+1,755 ft climbing, max elevation 1,169 ft).",
+      "stats": {
+        "distance_mi": 53.3,
+        "distance_km": 85.9,
+        "elevation_gain_ft": 1755,
+        "elevation_gain_m": 535,
+        "elevation_min_ft": 871,
+        "elevation_max_ft": 1169,
+        "cumulative_mi_start": 405.7,
+        "cumulative_mi_end": 459
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (Leesville Hills -_ Clinton (85.9km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-11",
+      "day_number": 11,
+      "date": "2026-09-20",
+      "date_display": "September 20, 2026",
+      "title": "Clinton → Turkey Hollow (Back to Ohio & Erie)",
+      "location": "OH",
+      "state": "OH",
+      "source": "reconstructed",
+      "summary": "47 miles across OH (+1,295 ft climbing, max elevation 1,178 ft).",
+      "stats": {
+        "distance_mi": 47,
+        "distance_km": 75.6,
+        "elevation_gain_ft": 1295,
+        "elevation_gain_m": 395,
+        "elevation_min_ft": 703,
+        "elevation_max_ft": 1178,
+        "cumulative_mi_start": 459,
+        "cumulative_mi_end": 506,
+        "moving_time_min": 52
+      },
+      "blocks": [
+        {
+          "type": "field_note",
+          "label": "Reconstructed → Recorded GPS Transition",
+          "text": "First 40.7 mi traced as reconstructed route (dashed), seamlessly joining the recorded 6.3 mi RideWithGPS track (solid) into Turkey Hollow."
+        }
+      ]
+    },
+    {
+      "id": "day-12",
+      "day_number": 12,
+      "date": "2026-09-21",
+      "date_display": "September 21, 2026",
+      "title": "Turkey Hollow → Mount Liberty",
+      "location": "OH",
+      "state": "OH",
+      "source": "reconstructed",
+      "summary": "48.5 miles across OH (+1,427 ft climbing, max elevation 1,232 ft).",
+      "stats": {
+        "distance_mi": 48.5,
+        "distance_km": 78.1,
+        "elevation_gain_ft": 1427,
+        "elevation_gain_m": 435,
+        "elevation_min_ft": 799,
+        "elevation_max_ft": 1232,
+        "cumulative_mi_start": 506,
+        "cumulative_mi_end": 554.5
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (to_mount_liberty.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-13",
+      "day_number": 13,
+      "date": "2026-09-22",
+      "date_display": "September 22, 2026",
+      "title": "Mount Liberty → Columbus",
+      "location": "OH",
+      "state": "OH",
+      "source": "reconstructed",
+      "summary": "36.2 miles across OH (+264 ft climbing, max elevation 1,276 ft).",
+      "stats": {
+        "distance_mi": 36.2,
+        "distance_km": 58.3,
+        "elevation_gain_ft": 264,
+        "elevation_gain_m": 80,
+        "elevation_min_ft": 799,
+        "elevation_max_ft": 1276,
+        "cumulative_mi_start": 554.5,
+        "cumulative_mi_end": 590.7
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (to_columbus (58.3km).gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-14",
+      "day_number": 14,
+      "date": "2026-09-24",
+      "date_display": "September 24, 2026",
+      "title": "9/24-25 OH → IN",
+      "location": "OH",
+      "state": "OH",
+      "source": "recorded",
+      "summary": "67.1 miles across OH (+581 ft climbing, max elevation 950 ft).",
+      "stats": {
+        "distance_mi": 67.1,
+        "distance_km": 107.9,
+        "elevation_gain_ft": 581,
+        "elevation_gain_m": 177,
+        "elevation_min_ft": 592,
+        "elevation_max_ft": 950,
+        "cumulative_mi_start": 590.7,
+        "cumulative_mi_end": 657.8,
+        "moving_time_min": 296
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (9_24-25_OH_-__IN_on_9_24_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-15",
+      "day_number": 15,
+      "date": "2026-09-25",
+      "date_display": "September 25, 2026",
+      "title": "The final leg of Ohio",
+      "location": "OH",
+      "state": "OH",
+      "source": "recorded",
+      "summary": "63.8 miles across OH (+953 ft climbing, max elevation 1,117 ft).",
+      "stats": {
+        "distance_mi": 63.8,
+        "distance_km": 102.7,
+        "elevation_gain_ft": 953,
+        "elevation_gain_m": 291,
+        "elevation_min_ft": 609,
+        "elevation_max_ft": 1117,
+        "cumulative_mi_start": 657.8,
+        "cumulative_mi_end": 721.6,
+        "moving_time_min": 460
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_final_leg_of_Ohio_.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-16",
+      "day_number": 16,
+      "date": "2026-09-26",
+      "date_display": "September 26, 2026",
+      "title": "9/26-27 To Btown",
+      "location": "OH → IN",
+      "state": "IN",
+      "source": "recorded",
+      "summary": "77.9 miles across OH → IN (+1,231 ft climbing, max elevation 1,064 ft).",
+      "stats": {
+        "distance_mi": 77.9,
+        "distance_km": 125.3,
+        "elevation_gain_ft": 1231,
+        "elevation_gain_m": 375,
+        "elevation_min_ft": 748,
+        "elevation_max_ft": 1064,
+        "cumulative_mi_start": 721.6,
+        "cumulative_mi_end": 799.5,
+        "moving_time_min": 537
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (9_26-27_To_Btown_on_9_26_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-17",
+      "day_number": 17,
+      "date": "2026-09-27",
+      "date_display": "September 27, 2026",
+      "title": "9/26-27 To Btown",
+      "location": "IN",
+      "state": "IN",
+      "source": "recorded",
+      "summary": "87.1 miles across IN (+1,564 ft climbing, max elevation 787 ft).",
+      "stats": {
+        "distance_mi": 87.1,
+        "distance_km": 140.2,
+        "elevation_gain_ft": 1564,
+        "elevation_gain_m": 477,
+        "elevation_min_ft": 481,
+        "elevation_max_ft": 787,
+        "cumulative_mi_start": 799.5,
+        "cumulative_mi_end": 886.6,
+        "moving_time_min": 594
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (9_26-27_To_Btown_on_9_27_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-18",
+      "day_number": 18,
+      "date": "2026-10-01",
+      "date_display": "October 1, 2026",
+      "title": "CHITOWN IN 5 DAYS",
+      "location": "IN",
+      "state": "IN",
+      "source": "recorded",
+      "summary": "86.6 miles across IN (+1,730 ft climbing, max elevation 753 ft).",
+      "stats": {
+        "distance_mi": 86.6,
+        "distance_km": 139.4,
+        "elevation_gain_ft": 1730,
+        "elevation_gain_m": 527,
+        "elevation_min_ft": 490,
+        "elevation_max_ft": 753,
+        "cumulative_mi_start": 886.6,
+        "cumulative_mi_end": 973.2,
+        "moving_time_min": 549
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHITOWN_IN_5_DAYS_on_10_1_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-19",
+      "day_number": 19,
+      "date": "2026-10-02",
+      "date_display": "October 2, 2026",
+      "title": "CHITOWN IN 5 DAYS",
+      "location": "IN",
+      "state": "IN",
+      "source": "recorded",
+      "summary": "43.1 miles across IN (+290 ft climbing, max elevation 852 ft).",
+      "stats": {
+        "distance_mi": 43.1,
+        "distance_km": 69.3,
+        "elevation_gain_ft": 290,
+        "elevation_gain_m": 88,
+        "elevation_min_ft": 648,
+        "elevation_max_ft": 852,
+        "cumulative_mi_start": 973.2,
+        "cumulative_mi_end": 1016.3,
+        "moving_time_min": 332
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHITOWN_IN_5_DAYS_on_10_2_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-20",
+      "day_number": 20,
+      "date": "2026-10-03",
+      "date_display": "October 3, 2026",
+      "title": "CHITOWN IN 5 DAYS",
+      "location": "IN",
+      "state": "IN",
+      "source": "recorded",
+      "summary": "70.4 miles across IN (+774 ft climbing, max elevation 753 ft).",
+      "stats": {
+        "distance_mi": 70.4,
+        "distance_km": 113.4,
+        "elevation_gain_ft": 774,
+        "elevation_gain_m": 236,
+        "elevation_min_ft": 537,
+        "elevation_max_ft": 753,
+        "cumulative_mi_start": 1016.3,
+        "cumulative_mi_end": 1086.7,
+        "moving_time_min": 514
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHITOWN_IN_5_DAYS_on_10_3_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-21",
+      "day_number": 21,
+      "date": "2026-10-04",
+      "date_display": "October 4, 2026",
+      "title": "CHITOWN IN 5 DAYS",
+      "location": "IN",
+      "state": "IN",
+      "source": "recorded",
+      "summary": "49 miles across IN (+296 ft climbing, max elevation 668 ft).",
+      "stats": {
+        "distance_mi": 49,
+        "distance_km": 78.8,
+        "elevation_gain_ft": 296,
+        "elevation_gain_m": 90,
+        "elevation_min_ft": 567,
+        "elevation_max_ft": 668,
+        "cumulative_mi_start": 1086.7,
+        "cumulative_mi_end": 1135.7,
+        "moving_time_min": 350
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHITOWN_IN_5_DAYS_on_10_4_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-22",
+      "day_number": 22,
+      "date": "2026-10-05",
+      "date_display": "October 5, 2026",
+      "title": "CHITOWN IN 5 DAYS",
+      "location": "IN → IL",
+      "state": "IL",
+      "source": "recorded",
+      "summary": "77.5 miles across IN → IL (+451 ft climbing, max elevation 738 ft).",
+      "stats": {
+        "distance_mi": 77.5,
+        "distance_km": 124.7,
+        "elevation_gain_ft": 451,
+        "elevation_gain_m": 137,
+        "elevation_min_ft": 476,
+        "elevation_max_ft": 738,
+        "cumulative_mi_start": 1135.7,
+        "cumulative_mi_end": 1213.2,
+        "moving_time_min": 573
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHITOWN_IN_5_DAYS_on_10_5_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-23",
+      "day_number": 23,
+      "date": "2026-10-12",
+      "date_display": "October 12, 2026",
+      "title": "CHI → STL IN 6 DAYS",
+      "location": "IL",
+      "state": "IL",
+      "source": "recorded",
+      "summary": "74.8 miles across IL (+559 ft climbing, max elevation 668 ft).",
+      "stats": {
+        "distance_mi": 74.8,
+        "distance_km": 120.4,
+        "elevation_gain_ft": 559,
+        "elevation_gain_m": 170,
+        "elevation_min_ft": 436,
+        "elevation_max_ft": 668,
+        "cumulative_mi_start": 1213.2,
+        "cumulative_mi_end": 1288,
+        "moving_time_min": 575
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHI_-__STL_IN_6_DAYS_on_10_12_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-24",
+      "day_number": 24,
+      "date": "2026-10-13",
+      "date_display": "October 13, 2026",
+      "title": "CHI → STL IN 6 DAYS",
+      "location": "IL",
+      "state": "IL",
+      "source": "recorded",
+      "summary": "44.8 miles across IL (+372 ft climbing, max elevation 659 ft).",
+      "stats": {
+        "distance_mi": 44.8,
+        "distance_km": 72.1,
+        "elevation_gain_ft": 372,
+        "elevation_gain_m": 113,
+        "elevation_min_ft": 442,
+        "elevation_max_ft": 659,
+        "cumulative_mi_start": 1288,
+        "cumulative_mi_end": 1332.8,
+        "moving_time_min": 384
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHI_-__STL_IN_6_DAYS_on_10_13_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-25",
+      "day_number": 25,
+      "date": "2026-10-14",
+      "date_display": "October 14, 2026",
+      "title": "CHI → STL IN 6 DAYS",
+      "location": "IL",
+      "state": "IL",
+      "source": "recorded",
+      "summary": "67.7 miles across IL (+605 ft climbing, max elevation 792 ft).",
+      "stats": {
+        "distance_mi": 67.7,
+        "distance_km": 109,
+        "elevation_gain_ft": 605,
+        "elevation_gain_m": 184,
+        "elevation_min_ft": 525,
+        "elevation_max_ft": 792,
+        "cumulative_mi_start": 1332.8,
+        "cumulative_mi_end": 1400.5,
+        "moving_time_min": 426
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHI_-__STL_IN_6_DAYS_on_10_14_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-26",
+      "day_number": 26,
+      "date": "2026-10-15",
+      "date_display": "October 15, 2026",
+      "title": "CHI → STL DAY 4 REVAMPED",
+      "location": "IL",
+      "state": "IL",
+      "source": "recorded",
+      "summary": "61.9 miles across IL (+534 ft climbing, max elevation 566 ft).",
+      "stats": {
+        "distance_mi": 61.9,
+        "distance_km": 99.6,
+        "elevation_gain_ft": 534,
+        "elevation_gain_m": 163,
+        "elevation_min_ft": 432,
+        "elevation_max_ft": 566,
+        "cumulative_mi_start": 1400.5,
+        "cumulative_mi_end": 1462.4,
+        "moving_time_min": 404
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (CHI-_STL_DAY_4_REVAMPED_on_10_15_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-27",
+      "day_number": 27,
+      "date": "2026-10-16",
+      "date_display": "October 16, 2026",
+      "title": "CHI → STL DAY 5 REVAMPED + to jelly acres",
+      "location": "IL",
+      "state": "IL",
+      "source": "recorded",
+      "summary": "54.8 miles across IL (+659 ft climbing, max elevation 598 ft).",
+      "stats": {
+        "distance_mi": 54.8,
+        "distance_km": 88.1,
+        "elevation_gain_ft": 659,
+        "elevation_gain_m": 201,
+        "elevation_min_ft": 478,
+        "elevation_max_ft": 598,
+        "cumulative_mi_start": 1462.4,
+        "cumulative_mi_end": 1517.2,
+        "moving_time_min": 336
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Merged 3 same-day GPX recordings: CHI-_STL_DAY_5_REVAMPED_on_10_16_26(1).gpx (20.1 mi), CHI-_STL_DAY_5_REVAMPED_on_10_16_26.gpx (14.5 mi), to_jelly_acres_on_10_16_26.gpx (20.1 mi)."
+        }
+      ]
+    },
+    {
+      "id": "day-28",
+      "day_number": 28,
+      "date": "2026-10-17",
+      "date_display": "October 17, 2026",
+      "title": "Jelly to Jai Jai",
+      "location": "IL → MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "68.7 miles across IL → MO (+1,186 ft climbing, max elevation 578 ft).",
+      "stats": {
+        "distance_mi": 68.7,
+        "distance_km": 110.6,
+        "elevation_gain_ft": 1186,
+        "elevation_gain_m": 362,
+        "elevation_min_ft": 311,
+        "elevation_max_ft": 578,
+        "cumulative_mi_start": 1517.2,
+        "cumulative_mi_end": 1585.9,
+        "moving_time_min": 469
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Jelly_to_Jai_Jai_on_10_17_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-29",
+      "day_number": 29,
+      "date": "2026-10-20",
+      "date_display": "October 20, 2026",
+      "title": "STL → Lawrence",
+      "location": "MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "53.3 miles across MO (+288 ft climbing, max elevation 456 ft).",
+      "stats": {
+        "distance_mi": 53.3,
+        "distance_km": 85.7,
+        "elevation_gain_ft": 288,
+        "elevation_gain_m": 88,
+        "elevation_min_ft": 345,
+        "elevation_max_ft": 456,
+        "cumulative_mi_start": 1585.9,
+        "cumulative_mi_end": 1639.2,
+        "moving_time_min": 345
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (STL-__Lawrence_on_10_20_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-30",
+      "day_number": 30,
+      "date": "2026-10-21",
+      "date_display": "October 21, 2026",
+      "title": "STL → Lawrence",
+      "location": "MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "43.6 miles across MO (+169 ft climbing, max elevation 476 ft).",
+      "stats": {
+        "distance_mi": 43.6,
+        "distance_km": 70.1,
+        "elevation_gain_ft": 169,
+        "elevation_gain_m": 51,
+        "elevation_min_ft": 383,
+        "elevation_max_ft": 476,
+        "cumulative_mi_start": 1639.2,
+        "cumulative_mi_end": 1682.8,
+        "moving_time_min": 299
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (STL-__Lawrence_on_10_21_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-31",
+      "day_number": 31,
+      "date": "2026-10-22",
+      "date_display": "October 22, 2026",
+      "title": "STL → Lawrence",
+      "location": "MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "46.9 miles across MO (+282 ft climbing, max elevation 541 ft).",
+      "stats": {
+        "distance_mi": 46.9,
+        "distance_km": 75.5,
+        "elevation_gain_ft": 282,
+        "elevation_gain_m": 86,
+        "elevation_min_ft": 419,
+        "elevation_max_ft": 541,
+        "cumulative_mi_start": 1682.8,
+        "cumulative_mi_end": 1729.7,
+        "moving_time_min": 359
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (STL-__Lawrence_on_10_22_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-32",
+      "day_number": 32,
+      "date": "2026-10-23",
+      "date_display": "October 23, 2026",
+      "title": "STL → Lawrence",
+      "location": "MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "52.5 miles across MO (+483 ft climbing, max elevation 742 ft).",
+      "stats": {
+        "distance_mi": 52.5,
+        "distance_km": 84.6,
+        "elevation_gain_ft": 483,
+        "elevation_gain_m": 147,
+        "elevation_min_ft": 447,
+        "elevation_max_ft": 742,
+        "cumulative_mi_start": 1729.7,
+        "cumulative_mi_end": 1782.2,
+        "moving_time_min": 369
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (STL-__Lawrence_on_10_23_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-33",
+      "day_number": 33,
+      "date": "2026-10-24",
+      "date_display": "October 24, 2026",
+      "title": "KT + Rock Island → KC",
+      "location": "MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "28.3 miles across MO (+550 ft climbing, max elevation 817 ft).",
+      "stats": {
+        "distance_mi": 28.3,
+        "distance_km": 45.6,
+        "elevation_gain_ft": 550,
+        "elevation_gain_m": 168,
+        "elevation_min_ft": 546,
+        "elevation_max_ft": 817,
+        "cumulative_mi_start": 1782.2,
+        "cumulative_mi_end": 1810.5,
+        "moving_time_min": 206
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (KT_+_Rock_Island_-__KC_on_10_24_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-34",
+      "day_number": 34,
+      "date": "2026-10-25",
+      "date_display": "October 25, 2026",
+      "title": "KT + Rock Island → KC",
+      "location": "MO",
+      "state": "MO",
+      "source": "recorded",
+      "summary": "41 miles across MO (+460 ft climbing, max elevation 904 ft).",
+      "stats": {
+        "distance_mi": 41,
+        "distance_km": 65.9,
+        "elevation_gain_ft": 460,
+        "elevation_gain_m": 140,
+        "elevation_min_ft": 739,
+        "elevation_max_ft": 904,
+        "cumulative_mi_start": 1810.5,
+        "cumulative_mi_end": 1851.5,
+        "moving_time_min": 264
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (KT_+_Rock_Island_-__KC_on_10_25_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-35",
+      "day_number": 35,
+      "date": "2026-10-26",
+      "date_display": "October 26, 2026",
+      "title": "KT + Rock Island → KC",
+      "location": "MO → KS",
+      "state": "KS",
+      "source": "recorded",
+      "summary": "67.5 miles across MO → KS (+1,485 ft climbing, max elevation 920 ft).",
+      "stats": {
+        "distance_mi": 67.5,
+        "distance_km": 108.6,
+        "elevation_gain_ft": 1485,
+        "elevation_gain_m": 453,
+        "elevation_min_ft": 646,
+        "elevation_max_ft": 920,
+        "cumulative_mi_start": 1851.5,
+        "cumulative_mi_end": 1919,
+        "moving_time_min": 428
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (KT_+_Rock_Island_-__KC_on_10_26_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-36",
+      "day_number": 36,
+      "date": "2026-10-28",
+      "date_display": "October 28, 2026",
+      "title": "KCLAW",
+      "location": "KS",
+      "state": "KS",
+      "source": "recorded",
+      "summary": "47.8 miles across KS (+2,133 ft climbing, max elevation 958 ft).",
+      "stats": {
+        "distance_mi": 47.8,
+        "distance_km": 76.9,
+        "elevation_gain_ft": 2133,
+        "elevation_gain_m": 650,
+        "elevation_min_ft": 695,
+        "elevation_max_ft": 958,
+        "cumulative_mi_start": 1919,
+        "cumulative_mi_end": 1966.8,
+        "moving_time_min": 369
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (KCLAW_on_10_28_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-37",
+      "day_number": 37,
+      "date": "2026-10-30",
+      "date_display": "October 30, 2026",
+      "title": "Lawrence → North of Chanute (Prairie Spirit)",
+      "location": "KS",
+      "state": "KS",
+      "source": "reconstructed",
+      "summary": "86.7 miles across KS (+1,525 ft climbing, max elevation 1,131 ft).",
+      "stats": {
+        "distance_mi": 86.7,
+        "distance_km": 139.5,
+        "elevation_gain_ft": 1525,
+        "elevation_gain_m": 465,
+        "elevation_min_ft": 815,
+        "elevation_max_ft": 1131,
+        "cumulative_mi_start": 1966.8,
+        "cumulative_mi_end": 2053.5
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (LAWJOP.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-38",
+      "day_number": 38,
+      "date": "2026-10-31",
+      "date_display": "October 31, 2026",
+      "title": "LAWJOP",
+      "location": "KS",
+      "state": "KS",
+      "source": "recorded",
+      "summary": "11.8 miles across KS (+190 ft climbing, max elevation 886 ft).",
+      "stats": {
+        "distance_mi": 11.8,
+        "distance_km": 19.1,
+        "elevation_gain_ft": 190,
+        "elevation_gain_m": 58,
+        "elevation_min_ft": 802,
+        "elevation_max_ft": 886,
+        "cumulative_mi_start": 2053.5,
+        "cumulative_mi_end": 2065.3,
+        "moving_time_min": 78
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (LAWJOP_on_10_31_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-39",
+      "day_number": 39,
+      "date": "2026-11-01",
+      "date_display": "November 1, 2026",
+      "title": "Chanute → Coffeyville (KS/OK Border)",
+      "location": "KS",
+      "state": "KS",
+      "source": "reconstructed",
+      "summary": "50.5 miles across KS (+839 ft climbing, max elevation 1,066 ft).",
+      "stats": {
+        "distance_mi": 50.5,
+        "distance_km": 81.2,
+        "elevation_gain_ft": 839,
+        "elevation_gain_m": 256,
+        "elevation_min_ft": 797,
+        "elevation_max_ft": 1066,
+        "cumulative_mi_start": 2065.3,
+        "cumulative_mi_end": 2115.8
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Reconstructed approximate trail route (South_to_Blue_Creek.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-40",
+      "day_number": 40,
+      "date": "2026-11-02",
+      "date_display": "November 2, 2026",
+      "title": "South to Blue Creek",
+      "location": "KS → OK",
+      "state": "OK",
+      "source": "recorded",
+      "summary": "52.1 miles across KS → OK (+1,412 ft climbing, max elevation 892 ft).",
+      "stats": {
+        "distance_mi": 52.1,
+        "distance_km": 83.9,
+        "elevation_gain_ft": 1412,
+        "elevation_gain_m": 430,
+        "elevation_min_ft": 582,
+        "elevation_max_ft": 892,
+        "cumulative_mi_start": 2115.8,
+        "cumulative_mi_end": 2167.9,
+        "moving_time_min": 471
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (South_to_Blue_Creek_on_11_2_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-41",
+      "day_number": 41,
+      "date": "2026-11-03",
+      "date_display": "November 3, 2026",
+      "title": "possible long haul",
+      "location": "OK",
+      "state": "OK",
+      "source": "recorded",
+      "summary": "62.5 miles across OK (+1,946 ft climbing, max elevation 721 ft).",
+      "stats": {
+        "distance_mi": 62.5,
+        "distance_km": 100.6,
+        "elevation_gain_ft": 1946,
+        "elevation_gain_m": 593,
+        "elevation_min_ft": 475,
+        "elevation_max_ft": 721,
+        "cumulative_mi_start": 2167.9,
+        "cumulative_mi_end": 2230.4,
+        "moving_time_min": 474
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (possible_long_haul_on_11_3_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-42",
+      "day_number": 42,
+      "date": "2026-11-04",
+      "date_display": "November 4, 2026",
+      "title": "OKTX66",
+      "location": "OK",
+      "state": "OK",
+      "source": "recorded",
+      "summary": "70 miles across OK (+2,259 ft climbing, max elevation 916 ft).",
+      "stats": {
+        "distance_mi": 70,
+        "distance_km": 112.6,
+        "elevation_gain_ft": 2259,
+        "elevation_gain_m": 689,
+        "elevation_min_ft": 541,
+        "elevation_max_ft": 916,
+        "cumulative_mi_start": 2230.4,
+        "cumulative_mi_end": 2300.4,
+        "moving_time_min": 453
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (OKTX66_on_11_4_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-43",
+      "day_number": 43,
+      "date": "2026-11-05",
+      "date_display": "November 5, 2026",
+      "title": "Bell Cow to El Reno (+REI)",
+      "location": "OK",
+      "state": "OK",
+      "source": "recorded",
+      "summary": "85.5 miles across OK (+2,435 ft climbing, max elevation 1,303 ft).",
+      "stats": {
+        "distance_mi": 85.5,
+        "distance_km": 137.6,
+        "elevation_gain_ft": 2435,
+        "elevation_gain_m": 742,
+        "elevation_min_ft": 730,
+        "elevation_max_ft": 1303,
+        "cumulative_mi_start": 2300.4,
+        "cumulative_mi_end": 2385.9,
+        "moving_time_min": 602
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Bell_Cow_to_El_Reno_(+REI)_on_11_5_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-44",
+      "day_number": 44,
+      "date": "2026-11-06",
+      "date_display": "November 6, 2026",
+      "title": "El Reno to Clinton",
+      "location": "OK",
+      "state": "OK",
+      "source": "recorded",
+      "summary": "63.1 miles across OK (+2,385 ft climbing, max elevation 1,722 ft).",
+      "stats": {
+        "distance_mi": 63.1,
+        "distance_km": 101.5,
+        "elevation_gain_ft": 2385,
+        "elevation_gain_m": 727,
+        "elevation_min_ft": 1259,
+        "elevation_max_ft": 1722,
+        "cumulative_mi_start": 2385.9,
+        "cumulative_mi_end": 2449,
+        "moving_time_min": 445
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (El_Reno_to_Clinton_on_11_6_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-45",
+      "day_number": 45,
+      "date": "2026-11-07",
+      "date_display": "November 7, 2026",
+      "title": "Clinton to Erick",
+      "location": "OK",
+      "state": "OK",
+      "source": "recorded",
+      "summary": "62 miles across OK (+1,706 ft climbing, max elevation 2,118 ft).",
+      "stats": {
+        "distance_mi": 62,
+        "distance_km": 99.7,
+        "elevation_gain_ft": 1706,
+        "elevation_gain_m": 520,
+        "elevation_min_ft": 1454,
+        "elevation_max_ft": 2118,
+        "cumulative_mi_start": 2449,
+        "cumulative_mi_end": 2511,
+        "moving_time_min": 396
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Clinton_to_Erick_on_11_7_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-46",
+      "day_number": 46,
+      "date": "2026-11-08",
+      "date_display": "November 8, 2026",
+      "title": "Erick to Lake McClellan",
+      "location": "OK → TX",
+      "state": "TX",
+      "source": "recorded",
+      "summary": "66.4 miles across OK → TX (+2,091 ft climbing, max elevation 3,096 ft).",
+      "stats": {
+        "distance_mi": 66.4,
+        "distance_km": 106.8,
+        "elevation_gain_ft": 2091,
+        "elevation_gain_m": 637,
+        "elevation_min_ft": 1917,
+        "elevation_max_ft": 3096,
+        "cumulative_mi_start": 2511,
+        "cumulative_mi_end": 2577.4,
+        "moving_time_min": 439
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Erick_to_Lake_McClellan__on_11_8_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-47",
+      "day_number": 47,
+      "date": "2026-11-09",
+      "date_display": "November 9, 2026",
+      "title": "11/09/26",
+      "location": "TX",
+      "state": "TX",
+      "source": "recorded",
+      "summary": "56.3 miles across TX (+944 ft climbing, max elevation 3,516 ft).",
+      "stats": {
+        "distance_mi": 56.3,
+        "distance_km": 90.6,
+        "elevation_gain_ft": 944,
+        "elevation_gain_m": 288,
+        "elevation_min_ft": 2810,
+        "elevation_max_ft": 3516,
+        "cumulative_mi_start": 2577.4,
+        "cumulative_mi_end": 2633.7,
+        "moving_time_min": 397
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (11_09_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-48",
+      "day_number": 48,
+      "date": "2026-11-10",
+      "date_display": "November 10, 2026",
+      "title": "Amarillo to Adrian",
+      "location": "TX",
+      "state": "TX",
+      "source": "recorded",
+      "summary": "62.1 miles across TX (+686 ft climbing, max elevation 3,982 ft).",
+      "stats": {
+        "distance_mi": 62.1,
+        "distance_km": 99.9,
+        "elevation_gain_ft": 686,
+        "elevation_gain_m": 209,
+        "elevation_min_ft": 3500,
+        "elevation_max_ft": 3982,
+        "cumulative_mi_start": 2633.7,
+        "cumulative_mi_end": 2695.8,
+        "moving_time_min": 404
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Amarillo_to_Adrian_on_11_10_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-49",
+      "day_number": 49,
+      "date": "2026-11-11",
+      "date_display": "November 11, 2026",
+      "title": "Adrian to Tucumcari",
+      "location": "TX → NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "63.9 miles across TX → NM (+1,292 ft climbing, max elevation 4,176 ft).",
+      "stats": {
+        "distance_mi": 63.9,
+        "distance_km": 102.8,
+        "elevation_gain_ft": 1292,
+        "elevation_gain_m": 394,
+        "elevation_min_ft": 3687,
+        "elevation_max_ft": 4176,
+        "cumulative_mi_start": 2695.8,
+        "cumulative_mi_end": 2759.7,
+        "moving_time_min": 357
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Adrian_to_Tucumcari__on_11_11_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-50",
+      "day_number": 50,
+      "date": "2026-11-12",
+      "date_display": "November 12, 2026",
+      "title": "Tucumcari to Santa Rosa",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "65.2 miles across NM (+2,282 ft climbing, max elevation 5,052 ft).",
+      "stats": {
+        "distance_mi": 65.2,
+        "distance_km": 104.9,
+        "elevation_gain_ft": 2282,
+        "elevation_gain_m": 696,
+        "elevation_min_ft": 3980,
+        "elevation_max_ft": 5052,
+        "cumulative_mi_start": 2759.7,
+        "cumulative_mi_end": 2824.9,
+        "moving_time_min": 476
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Tucumcari_to_Santa_Rosa_on_11_12_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-51",
+      "day_number": 51,
+      "date": "2026-11-13",
+      "date_display": "November 13, 2026",
+      "title": "Santa Rosa to Villanueva",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "38.6 miles across NM (+1,908 ft climbing, max elevation 5,591 ft).",
+      "stats": {
+        "distance_mi": 38.6,
+        "distance_km": 62,
+        "elevation_gain_ft": 1908,
+        "elevation_gain_m": 581,
+        "elevation_min_ft": 4556,
+        "elevation_max_ft": 5591,
+        "cumulative_mi_start": 2824.9,
+        "cumulative_mi_end": 2863.5,
+        "moving_time_min": 407
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Santa_Rosa_to_Villanueva__on_11_13_26_UNFINISHED__(.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-52",
+      "day_number": 52,
+      "date": "2026-11-14",
+      "date_display": "November 14, 2026",
+      "title": "Las Vegas → Santa Fe",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "66.8 miles across NM (+3,686 ft climbing, max elevation 7,465 ft).",
+      "stats": {
+        "distance_mi": 66.8,
+        "distance_km": 107.5,
+        "elevation_gain_ft": 3686,
+        "elevation_gain_m": 1123,
+        "elevation_min_ft": 6017,
+        "elevation_max_ft": 7465,
+        "cumulative_mi_start": 2863.5,
+        "cumulative_mi_end": 2930.3,
+        "moving_time_min": 580
+      },
+      "blocks": [
+        {
+          "type": "field_note",
+          "label": "Unrecorded Route Gap (35.8 mi straight-line)",
+          "text": "Missing GPS segment between November 13, 2026 (35.0863, -105.0188 [NM]) and this ride's start (35.5788, -105.2182 [NM])."
+        },
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Las_Vegas_-__Santa_Fe_on_11_14_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-53",
+      "day_number": 53,
+      "date": "2026-11-18",
+      "date_display": "November 18, 2026",
+      "title": "Chimayo or not?",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "44.3 miles across NM (+2,124 ft climbing, max elevation 7,276 ft).",
+      "stats": {
+        "distance_mi": 44.3,
+        "distance_km": 71.3,
+        "elevation_gain_ft": 2124,
+        "elevation_gain_m": 647,
+        "elevation_min_ft": 5770,
+        "elevation_max_ft": 7276,
+        "cumulative_mi_start": 2930.3,
+        "cumulative_mi_end": 2974.6,
+        "moving_time_min": 304
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Chimayo_or_not_.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-54",
+      "day_number": 54,
+      "date": "2026-11-19",
+      "date_display": "November 19, 2026",
+      "title": "back to Santa Fe",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "17.6 miles across NM (+1,511 ft climbing, max elevation 7,281 ft).",
+      "stats": {
+        "distance_mi": 17.6,
+        "distance_km": 28.3,
+        "elevation_gain_ft": 1511,
+        "elevation_gain_m": 461,
+        "elevation_min_ft": 5829,
+        "elevation_max_ft": 7281,
+        "cumulative_mi_start": 2974.6,
+        "cumulative_mi_end": 2992.2,
+        "moving_time_min": 149
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (back_to_Santa_Fe.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-55",
+      "day_number": 55,
+      "date": "2026-11-23",
+      "date_display": "November 23, 2026",
+      "title": "The Silver City Route",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "52.1 miles across NM (+2,992 ft climbing, max elevation 6,987 ft).",
+      "stats": {
+        "distance_mi": 52.1,
+        "distance_km": 83.9,
+        "elevation_gain_ft": 2992,
+        "elevation_gain_m": 912,
+        "elevation_min_ft": 5631,
+        "elevation_max_ft": 6987,
+        "cumulative_mi_start": 2992.2,
+        "cumulative_mi_end": 3044.3,
+        "moving_time_min": 347
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_Silver_City_Route_on_11_23_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-56",
+      "day_number": 56,
+      "date": "2026-11-24",
+      "date_display": "November 24, 2026",
+      "title": "Thru ABQ",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "69 miles across NM (+820 ft climbing, max elevation 6,938 ft).",
+      "stats": {
+        "distance_mi": 69,
+        "distance_km": 111,
+        "elevation_gain_ft": 820,
+        "elevation_gain_m": 250,
+        "elevation_min_ft": 4730,
+        "elevation_max_ft": 6938,
+        "cumulative_mi_start": 3044.3,
+        "cumulative_mi_end": 3113.3,
+        "moving_time_min": 406
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Thru_ABQ_on_11_24_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-57",
+      "day_number": 57,
+      "date": "2026-11-25",
+      "date_display": "November 25, 2026",
+      "title": "The San Antonio Adventure",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "65.6 miles across NM (+824 ft climbing, max elevation 5,019 ft).",
+      "stats": {
+        "distance_mi": 65.6,
+        "distance_km": 105.5,
+        "elevation_gain_ft": 824,
+        "elevation_gain_m": 251,
+        "elevation_min_ft": 4466,
+        "elevation_max_ft": 5019,
+        "cumulative_mi_start": 3113.3,
+        "cumulative_mi_end": 3178.9,
+        "moving_time_min": 400
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_San_Antonio_Adventure.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-58",
+      "day_number": 58,
+      "date": "2026-11-26",
+      "date_display": "November 26, 2026",
+      "title": "San Antonio to Truth or Consequences",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "68.4 miles across NM (+2,094 ft climbing, max elevation 5,206 ft).",
+      "stats": {
+        "distance_mi": 68.4,
+        "distance_km": 110.1,
+        "elevation_gain_ft": 2094,
+        "elevation_gain_m": 638,
+        "elevation_min_ft": 4190,
+        "elevation_max_ft": 5206,
+        "cumulative_mi_start": 3178.9,
+        "cumulative_mi_end": 3247.3,
+        "moving_time_min": 456
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (San_Antonio_to_Truth_or_Consequences__on_11_26_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-59",
+      "day_number": 59,
+      "date": "2026-11-27",
+      "date_display": "November 27, 2026",
+      "title": "The Climb to Kingston",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "45.1 miles across NM (+3,059 ft climbing, max elevation 6,097 ft).",
+      "stats": {
+        "distance_mi": 45.1,
+        "distance_km": 72.7,
+        "elevation_gain_ft": 3059,
+        "elevation_gain_m": 932,
+        "elevation_min_ft": 4010,
+        "elevation_max_ft": 6097,
+        "cumulative_mi_start": 3247.3,
+        "cumulative_mi_end": 3292.4,
+        "moving_time_min": 364
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_Climb_to_Kingston_on_11_27_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-60",
+      "day_number": 60,
+      "date": "2026-11-28",
+      "date_display": "November 28, 2026",
+      "title": "Kingston to Silver City",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "49.4 miles across NM (+4,531 ft climbing, max elevation 8,108 ft).",
+      "stats": {
+        "distance_mi": 49.4,
+        "distance_km": 79.5,
+        "elevation_gain_ft": 4531,
+        "elevation_gain_m": 1381,
+        "elevation_min_ft": 5620,
+        "elevation_max_ft": 8108,
+        "cumulative_mi_start": 3292.4,
+        "cumulative_mi_end": 3341.8,
+        "moving_time_min": 454
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Kingston_to_Silver_City__on_11_28_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-61",
+      "day_number": 61,
+      "date": "2026-11-29",
+      "date_display": "November 29, 2026",
+      "title": "The long way to Animas",
+      "location": "NM",
+      "state": "NM",
+      "source": "recorded",
+      "summary": "76.4 miles across NM (+2,743 ft climbing, max elevation 6,261 ft).",
+      "stats": {
+        "distance_mi": 76.4,
+        "distance_km": 122.9,
+        "elevation_gain_ft": 2743,
+        "elevation_gain_m": 836,
+        "elevation_min_ft": 4100,
+        "elevation_max_ft": 6261,
+        "cumulative_mi_start": 3341.8,
+        "cumulative_mi_end": 3418.2,
+        "moving_time_min": 533
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_long_way_to_Animas.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-62",
+      "day_number": 62,
+      "date": "2026-11-30",
+      "date_display": "November 30, 2026",
+      "title": "part 1 of Nov 30 + Part 2 Nov 30",
+      "location": "NM → AZ",
+      "state": "AZ",
+      "source": "recorded",
+      "summary": "91.2 miles across NM → AZ (+1,460 ft climbing, max elevation 4,628 ft).",
+      "stats": {
+        "distance_mi": 91.2,
+        "distance_km": 146.8,
+        "elevation_gain_ft": 1460,
+        "elevation_gain_m": 445,
+        "elevation_min_ft": 3908,
+        "elevation_max_ft": 4628,
+        "cumulative_mi_start": 3418.2,
+        "cumulative_mi_end": 3509.4,
+        "moving_time_min": 609
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Merged 2 same-day GPX recordings: part_1_of__Nov_30.gpx (73.7 mi), Part_2_Nov_30.gpx (17.5 mi)."
+        }
+      ]
+    },
+    {
+      "id": "day-63",
+      "day_number": 63,
+      "date": "2026-12-01",
+      "date_display": "December 1, 2026",
+      "title": "Tombstone & Benson",
+      "location": "AZ",
+      "state": "AZ",
+      "source": "recorded",
+      "summary": "62.1 miles across AZ (+1,527 ft climbing, max elevation 4,672 ft).",
+      "stats": {
+        "distance_mi": 62.1,
+        "distance_km": 100,
+        "elevation_gain_ft": 1527,
+        "elevation_gain_m": 465,
+        "elevation_min_ft": 3477,
+        "elevation_max_ft": 4672,
+        "cumulative_mi_start": 3509.4,
+        "cumulative_mi_end": 3571.5,
+        "moving_time_min": 402
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Tombstone___Benson.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-64",
+      "day_number": 64,
+      "date": "2026-12-02",
+      "date_display": "December 2, 2026",
+      "title": "Benson to Tucson",
+      "location": "AZ",
+      "state": "AZ",
+      "source": "recorded",
+      "summary": "56.8 miles across AZ (+1,209 ft climbing, max elevation 4,137 ft).",
+      "stats": {
+        "distance_mi": 56.8,
+        "distance_km": 91.3,
+        "elevation_gain_ft": 1209,
+        "elevation_gain_m": 368,
+        "elevation_min_ft": 2251,
+        "elevation_max_ft": 4137,
+        "cumulative_mi_start": 3571.5,
+        "cumulative_mi_end": 3628.3,
+        "moving_time_min": 386
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Benson_to_Tucson_.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-65",
+      "day_number": 65,
+      "date": "2026-12-03",
+      "date_display": "December 3, 2026",
+      "title": "Excursion In Tucson",
+      "location": "AZ",
+      "state": "AZ",
+      "source": "recorded",
+      "summary": "28.1 miles across AZ (+1,061 ft climbing, max elevation 2,976 ft).",
+      "stats": {
+        "distance_mi": 28.1,
+        "distance_km": 45.2,
+        "elevation_gain_ft": 1061,
+        "elevation_gain_m": 323,
+        "elevation_min_ft": 2247,
+        "elevation_max_ft": 2976,
+        "cumulative_mi_start": 3628.3,
+        "cumulative_mi_end": 3656.4,
+        "moving_time_min": 207
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Excursion_In_Tucson_.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-66",
+      "day_number": 66,
+      "date": "2026-12-04",
+      "date_display": "December 4, 2026",
+      "title": "One Century From Tucson",
+      "location": "AZ",
+      "state": "AZ",
+      "source": "recorded",
+      "summary": "95.4 miles across AZ (+628 ft climbing, max elevation 2,249 ft).",
+      "stats": {
+        "distance_mi": 95.4,
+        "distance_km": 153.5,
+        "elevation_gain_ft": 628,
+        "elevation_gain_m": 191,
+        "elevation_min_ft": 1242,
+        "elevation_max_ft": 2249,
+        "cumulative_mi_start": 3656.4,
+        "cumulative_mi_end": 3751.8,
+        "moving_time_min": 536
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (One_Century_From_Tucson_on_12_4_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-67",
+      "day_number": 67,
+      "date": "2026-12-05",
+      "date_display": "December 5, 2026",
+      "title": "90 Miles to Dateland",
+      "location": "AZ",
+      "state": "AZ",
+      "source": "recorded",
+      "summary": "89.3 miles across AZ (+634 ft climbing, max elevation 1,842 ft).",
+      "stats": {
+        "distance_mi": 89.3,
+        "distance_km": 143.8,
+        "elevation_gain_ft": 634,
+        "elevation_gain_m": 193,
+        "elevation_min_ft": 316,
+        "elevation_max_ft": 1842,
+        "cumulative_mi_start": 3751.8,
+        "cumulative_mi_end": 3841.1,
+        "moving_time_min": 531
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (90_Miles_to_Dateland_on_12_5_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-68",
+      "day_number": 68,
+      "date": "2026-12-06",
+      "date_display": "December 6, 2026",
+      "title": "The ride into California",
+      "location": "AZ → CA",
+      "state": "CA",
+      "source": "recorded",
+      "summary": "87.5 miles across AZ → CA (+1,280 ft climbing, max elevation 654 ft).",
+      "stats": {
+        "distance_mi": 87.5,
+        "distance_km": 140.8,
+        "elevation_gain_ft": 1280,
+        "elevation_gain_m": 390,
+        "elevation_min_ft": 17,
+        "elevation_max_ft": 654,
+        "cumulative_mi_start": 3841.1,
+        "cumulative_mi_end": 3928.6,
+        "moving_time_min": 523
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_ride_into_California.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-69",
+      "day_number": 69,
+      "date": "2026-12-07",
+      "date_display": "December 7, 2026",
+      "title": "Imperial Sand Dunes to Ocotillo",
+      "location": "CA",
+      "state": "CA",
+      "source": "recorded",
+      "summary": "75.8 miles across CA (+965 ft climbing, max elevation 349 ft).",
+      "stats": {
+        "distance_mi": 75.8,
+        "distance_km": 122,
+        "elevation_gain_ft": 965,
+        "elevation_gain_m": 294,
+        "elevation_min_ft": -160,
+        "elevation_max_ft": 349,
+        "cumulative_mi_start": 3928.6,
+        "cumulative_mi_end": 4004.4,
+        "moving_time_min": 521
+      },
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (Imperial_Sand_Dunes_to_Ocotillo_on_12_7_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    },
+    {
+      "id": "day-70",
+      "day_number": 70,
+      "date": "2026-12-09",
+      "date_display": "December 9, 2026",
+      "title": "The Final Day (SAN DIEGO!!)",
+      "location": "CA",
+      "state": "CA",
+      "source": "recorded",
+      "summary": "17.3 miles across CA (+197 ft climbing, max elevation 505 ft).",
+      "stats": {
+        "distance_mi": 17.3,
+        "distance_km": 27.9,
+        "elevation_gain_ft": 197,
+        "elevation_gain_m": 60,
+        "elevation_min_ft": -93,
+        "elevation_max_ft": 505,
+        "cumulative_mi_start": 4004.4,
+        "cumulative_mi_end": 4021.7,
+        "moving_time_min": 114
+      },
+      "blocks": [
+        {
+          "type": "field_note",
+          "label": "Unrecorded Route Gap (58.3 mi straight-line)",
+          "text": "Missing GPS segment between December 7, 2026 (32.7384, -116.0044 [CA]) and this ride's start (32.7780, -117.0060 [CA])."
+        },
+        {
+          "type": "prose",
+          "text": "Recorded GPX track (The_Final_Day_(SAN_DIEGO__)_on_12_9_26.gpx). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "tour-pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fixtures": "node generate-fixtures.ts",
+    "run:fixtures": "node run-pipeline.ts --config fixtures/pipeline.config.json"
+  }
+}

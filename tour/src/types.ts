@@ -1,0 +1,43 @@
+export interface RouteFeatureProps {
+  day_id: string;
+  day_number: number;
+  date: string;
+  title: string;
+  location: string;
+  source: "reconstructed" | "recorded";
+  stats: {
+    distance_mi: number;
+    distance_km: number;
+    elevation_gain_ft: number;
+    cumulative_mi_start: number;
+    cumulative_mi_end: number;
+  };
+  svg_bbox: [number, number, number, number];
+  svg_pin: [number, number];
+  elevation_profile: [number, number][];
+}
+
+export interface RouteGeoJSON {
+  type: "FeatureCollection";
+  metadata: {
+    total_distance_mi: number;
+    total_elevation_gain_ft: number;
+    day_count: number;
+    svg_viewbox: [number, number, number, number];
+  };
+  features: Array<{
+    type: "Feature";
+    properties: RouteFeatureProps;
+  }>;
+}
+
+export interface DayMeta {
+  id: string;
+  dayNumber: number;
+  location: string;
+  state: string;
+  source: "reconstructed" | "recorded";
+  distanceMi: number;
+  elevationFt: number;
+  cumMi: number;
+}

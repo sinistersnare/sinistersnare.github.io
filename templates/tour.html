@@ -1,0 +1,388 @@
+{% set chronicle = load_data(path="data/tour/chronicle.json") %}
+{% if page.extra.media_base_url %}
+  {% set media_base = page.extra.media_base_url %}
+{% else %}
+  {% set media_base = chronicle.media_base_url | default(value="./media") %}
+{% endif %}
+{% set media_base = media_base | trim_end_matches(pat="/") %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="light" />
+  <title>{{ chronicle.title }} — {{ config.title }}</title>
+  <meta name="description" content="{{ page.description | default(value=chronicle.intro) }}" />
+  <link rel="stylesheet" href="./css/tour.css" />
+</head>
+<body>
+  <a class="skip-link" href="#chronicle-stream">Skip to daily chronicle</a>
+
+  <header class="top-bar" id="top">
+    <div class="top-bar-inner">
+      <a class="return-link" href="/">
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to {{ config.title }}</span>
+      </a>
+      <div class="top-bar-meta">
+        <span class="top-bar-route">{{ chronicle.route_name }}</span>
+        <span class="top-bar-sep" aria-hidden="true">/</span>
+        <span>{{ chronicle.totals.distance_mi }} mi</span>
+        <span class="top-bar-sep" aria-hidden="true">/</span>
+        <span>{{ chronicle.totals.days }} entries</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="tour-shell">
+    <!-- Sticky Split-Pane Atlas & Timeline (Collapsible via native <details> on mobile, 100% noscript safe) -->
+    <aside class="atlas-pane" id="atlas-pane" aria-label="Route map and timeline">
+      <details class="atlas-drawer" open>
+        <summary class="atlas-drawer-summary">
+          <span class="atlas-drawer-title">Route Atlas &amp; Timeline</span>
+          <span class="atlas-drawer-active" data-active-day-badge>
+            Day 1 &middot; {{ chronicle.days[0].location }}
+          </span>
+        </summary>
+
+        <div class="atlas-body">
+          <tour-map
+            class="tour-map-host"
+            data-route-url="./data/route.geojson"
+          >
+            <div class="map-toolbar" data-map-toolbar hidden>
+              <div class="map-toolbar-group" role="group" aria-label="Map zoom controls">
+                <button type="button" class="map-btn" data-map-action="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+                <button type="button" class="map-btn" data-map-action="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+                <button type="button" class="map-btn" data-map-action="fit-day" aria-label="Zoom to active day" title="Zoom to active day">Day</button>
+                <button type="button" class="map-btn" data-map-action="reset" aria-label="Fit entire route" title="Fit entire route">Full US</button>
+              </div>
+              <span class="map-zoom-readout" data-map-zoom-readout>1.0&times;</span>
+              <label class="map-follow-toggle" title="Automatically pan and zoom map as you scroll">
+                <input type="checkbox" data-map-follow checked />
+                <span>Follow scroll</span>
+              </label>
+            </div>
+
+            <div class="map-canvas-frame" data-map-frame>
+              {{ load_data(path="templates/partials/tour-map.svg", format="plain") | safe }}
+              <div class="map-tooltip" data-map-tooltip hidden role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="map-legend" aria-label="Map line legend">
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--reconstructed" aria-hidden="true"></span>
+                <span>Reconstructed trail ({{ chronicle.totals.reconstructed_distance_mi }} mi)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--recorded" aria-hidden="true"></span>
+                <span>Recorded GPS ({{ chronicle.totals.recorded_distance_mi }} mi)</span>
+              </span>
+            </div>
+          </tour-map>
+
+          <tour-timeline
+            class="tour-timeline-host"
+            data-route-url="./data/route.geojson"
+          >
+            <div class="timeline-header">
+              <span class="timeline-kicker">Chronological Index</span>
+              <span class="timeline-readout" data-timeline-readout>
+                0 &ndash; {{ chronicle.totals.distance_mi }} mi
+              </span>
+            </div>
+            <div class="elevation-sparkline-slot" data-elevation-sparkline hidden></div>
+            <nav class="timeline-rail" aria-label="Jump to tour day">
+              <ol class="timeline-list">
+                {% for day in chronicle.days %}
+                <li class="timeline-item timeline-item--{{ day.source }}">
+                  <a
+                    class="timeline-link"
+                    href="#{{ day.id }}"
+                    data-day="{{ day.id }}"
+                    data-source="{{ day.source }}"
+                    title="Day {{ day.day_number }}: {{ day.title }} ({{ day.stats.distance_mi }} mi)"
+                  >
+                    <span class="timeline-day-num">{% if day.day_number < 10 %}0{% endif %}{{ day.day_number }}</span>
+                    <span class="timeline-day-state">{{ day.state }}</span>
+                    <span class="timeline-day-mi">{{ day.stats.distance_mi | round }}m</span>
+                  </a>
+                </li>
+                {% endfor %}
+              </ol>
+            </nav>
+          </tour-timeline>
+        </div>
+      </details>
+    </aside>
+
+    <!-- Scrollable Chronological Stream -->
+    <main id="chronicle-stream" class="chronicle-stream">
+      <header class="dossier-masthead">
+        <p class="dossier-stamp">FIELD DOSSIER // {{ chronicle.date_range }}</p>
+        <h1 class="dossier-title">{{ chronicle.title }}</h1>
+        <p class="dossier-subtitle">{{ chronicle.subtitle }}</p>
+        <p class="dossier-intro">{{ chronicle.intro }}</p>
+
+        <dl class="dossier-totals" aria-label="Tour summary statistics">
+          <div class="total-stat">
+            <dt>Distance</dt>
+            <dd>{{ chronicle.totals.distance_mi }} <small>mi</small></dd>
+          </div>
+          <div class="total-stat">
+            <dt>Elevation Gain</dt>
+            <dd>{{ chronicle.totals.elevation_gain_ft }} <small>ft</small></dd>
+          </div>
+          <div class="total-stat">
+            <dt>Log Entries</dt>
+            <dd>{{ chronicle.totals.days }}</dd>
+          </div>
+          <div class="total-stat">
+            <dt>Corridor</dt>
+            <dd>{{ chronicle.totals.states_crossed | join(sep=" · ") }}</dd>
+          </div>
+        </dl>
+
+        <div class="dossier-controls" data-dossier-controls hidden>
+          <button type="button" class="control-pill" data-action="toggle-transcripts" aria-pressed="false">
+            Expand all transcripts
+          </button>
+        </div>
+      </header>
+
+      <div class="days-stream">
+        {% for day in chronicle.days %}
+        <article
+          id="{{ day.id }}"
+          class="day-entry day-entry--{{ day.source }}"
+          data-day="{{ day.id }}"
+          data-day-number="{{ day.day_number }}"
+          data-source="{{ day.source }}"
+          data-state="{{ day.state }}"
+          data-location="{{ day.location }}"
+          data-distance-mi="{{ day.stats.distance_mi }}"
+          data-elevation-ft="{{ day.stats.elevation_gain_ft }}"
+          data-cum-mi="{{ day.stats.cumulative_mi_end }}"
+        >
+          <header class="day-header">
+            <div class="day-header-top">
+              <span class="day-badge">
+                <a href="#{{ day.id }}" class="day-anchor-link">DAY {% if day.day_number < 10 %}0{% endif %}{{ day.day_number }}</a>
+              </span>
+              <time class="day-date" datetime="{{ day.date }}">{{ day.date_display }}</time>
+              <span class="source-pill source-pill--{{ day.source }}">
+                {% if day.source == "reconstructed" %}
+                  Reconstructed Trail
+                {% else %}
+                  Recorded GPS
+                {% endif %}
+              </span>
+            </div>
+
+            <h2 class="day-title">{{ day.title }}</h2>
+            <p class="day-location">{{ day.location }}</p>
+            {% if day.summary %}
+            <p class="day-summary">{{ day.summary }}</p>
+            {% endif %}
+
+            <dl class="day-telemetry" aria-label="Day {{ day.day_number }} ride telemetry">
+              <div>
+                <dt>Stage</dt>
+                <dd>{{ day.stats.distance_mi }} mi <span class="muted">({{ day.stats.distance_km }} km)</span></dd>
+              </div>
+              <div>
+                <dt>Climb</dt>
+                <dd>+{{ day.stats.elevation_gain_ft }} ft</dd>
+              </div>
+              <div>
+                <dt>Tour Mile</dt>
+                <dd>{{ day.stats.cumulative_mi_end }} mi</dd>
+              </div>
+              {% if day.camp %}
+              <div>
+                <dt>Camp</dt>
+                <dd>{{ day.camp }}</dd>
+              </div>
+              {% endif %}
+              {% if day.weather %}
+              <div>
+                <dt>Conditions</dt>
+                <dd>{{ day.weather }}</dd>
+              </div>
+              {% endif %}
+            </dl>
+          </header>
+
+          <div class="day-collage">
+            {% for block in day.blocks %}
+              {% if block.type == "prose" %}
+                <p class="block-prose">{{ block.text }}</p>
+
+              {% elif block.type == "pullquote" %}
+                <blockquote class="block-pullquote">
+                  <p>{{ block.text }}</p>
+                  {% if block.attribution %}
+                    <footer>&mdash; {{ block.attribution }}</footer>
+                  {% endif %}
+                </blockquote>
+
+              {% elif block.type == "field_note" %}
+                <aside class="block-field-note">
+                  <div class="field-note-label">{{ block.label }}</div>
+                  <p>{{ block.text }}</p>
+                </aside>
+
+              {% elif block.type == "phone_note" %}
+                <section class="block-phone-note" aria-label="{{ block.heading | default(value='Phone note') }}">
+                  <div class="phone-note-bar">
+                    <span class="phone-note-heading">{{ block.heading | default(value="PHONE NOTE.TXT") }}</span>
+                    {% if block.timestamp %}
+                      <span class="phone-note-time">{{ block.timestamp }}</span>
+                    {% endif %}
+                  </div>
+                  <pre class="phone-note-body">{{ block.text }}</pre>
+                </section>
+
+              {% elif block.type == "photo" %}
+                {% set img = block.image %}
+                <figure class="block-photo block-photo--{{ block.layout | default(value='inline') }}">
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="{{ media_base | safe }}/{{ img.src_webp_800 | safe }} 800w{% if img.src_webp_1600 %}, {{ media_base | safe }}/{{ img.src_webp_1600 | safe }} 1600w{% endif %}"
+                      sizes="(max-width: 960px) 94vw, 680px"
+                    />
+                    <img
+                      src="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }}"
+                      srcset="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }} 800w{% if img.src_jpg_1600 %}, {{ media_base | safe }}/{{ img.src_jpg_1600 | safe }} 1600w{% endif %}"
+                      sizes="(max-width: 960px) 94vw, 680px"
+                      width="{{ img.width }}"
+                      height="{{ img.height }}"
+                      alt="{{ img.alt }}"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  {% if img.caption %}
+                    <figcaption>{{ img.caption }}</figcaption>
+                  {% endif %}
+                </figure>
+
+              {% elif block.type == "photo_grid" %}
+                <div class="block-photo-grid block-photo-grid--cols-{{ block.columns | default(value=2) }}">
+                  {% for img in block.images %}
+                    <figure class="grid-photo-card grid-photo-card--{{ img.orientation | default(value='landscape') }}">
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcset="{{ media_base | safe }}/{{ img.src_webp_800 | safe }} 800w{% if img.src_webp_1600 %}, {{ media_base | safe }}/{{ img.src_webp_1600 | safe }} 1600w{% endif %}"
+                          sizes="(max-width: 960px) 94vw, 340px"
+                        />
+                        <img
+                          src="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }}"
+                          srcset="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }} 800w{% if img.src_jpg_1600 %}, {{ media_base | safe }}/{{ img.src_jpg_1600 | safe }} 1600w{% endif %}"
+                          sizes="(max-width: 960px) 94vw, 340px"
+                          width="{{ img.width }}"
+                          height="{{ img.height }}"
+                          alt="{{ img.alt }}"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
+                      {% if img.caption %}
+                        <figcaption>{{ img.caption }}</figcaption>
+                      {% endif %}
+                    </figure>
+                  {% endfor %}
+                </div>
+
+              {% elif block.type == "handwriting" %}
+                <div class="block-handwriting">
+                  {% for sheet in block.pages %}
+                    <figure class="supernote-sheet">
+                      <div class="supernote-ink-surface">
+                        <img
+                          src="{{ media_base | safe }}/{{ sheet.src | safe }}"
+                          width="{{ sheet.width }}"
+                          height="{{ sheet.height }}"
+                          alt="{{ sheet.alt }}"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                      <details class="media-transcript">
+                        <summary>
+                          <span>Transcript</span>
+                          {% if sheet.page_label %}
+                            <span class="transcript-meta">{{ sheet.page_label }}</span>
+                          {% endif %}
+                        </summary>
+                        <div class="transcript-body">
+                          <p>{{ sheet.transcript }}</p>
+                        </div>
+                      </details>
+                    </figure>
+                  {% endfor %}
+                </div>
+
+              {% elif block.type == "audio" %}
+                {% set clip = block.audio %}
+                <div class="block-audio">
+                  <div class="audio-header">
+                    <span class="audio-kicker">VOICE MEMO</span>
+                    <span class="audio-title">{{ clip.title }}</span>
+                    <span class="audio-duration">{{ clip.duration_label }}</span>
+                  </div>
+                  <audio controls preload="none" src="{{ media_base | safe }}/{{ clip.src | safe }}">
+                    <a href="{{ media_base | safe }}/{{ clip.src | safe }}">Download voice memo ({{ clip.duration_label }})</a>
+                  </audio>
+                  <details class="media-transcript">
+                    <summary>
+                      <span>Transcript</span>
+                      <span class="transcript-meta">{{ clip.duration_label }}</span>
+                    </summary>
+                    <div class="transcript-body">
+                      <p>{{ clip.transcript }}</p>
+                    </div>
+                  </details>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <footer class="day-footer">
+            <a class="day-footer-link" href="#atlas-pane">Map &uarr;</a>
+            <div class="day-footer-nav">
+              {% if not loop.first %}
+                {% set prev_idx = loop.index0 - 1 %}
+                {% set prev_day = chronicle.days | nth(n=prev_idx) %}
+                <a class="day-footer-link" href="#{{ prev_day.id }}">&larr; Day {{ prev_day.day_number }}</a>
+              {% endif %}
+              {% if not loop.last %}
+                {% set next_idx = loop.index0 + 1 %}
+                {% set next_day = chronicle.days | nth(n=next_idx) %}
+                <a class="day-footer-link" href="#{{ next_day.id }}">Day {{ next_day.day_number }} &rarr;</a>
+              {% endif %}
+            </div>
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+
+      <footer class="dossier-colophon">
+        <p>
+          Self-contained hypermedia chronicle &middot; Works without JavaScript &middot; Archivable via <kbd>Ctrl+S</kbd>.
+        </p>
+        <p>
+          <a href="#top">Back to top &uarr;</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="/">Return to {{ config.title }}</a>
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="./js/tour.js"></script>
+</body>
+</html>

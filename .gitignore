@@ -11,3 +11,8 @@ applications/*/dist/
 # OS/editor noise
 .DS_Store
 *.log
+
+# Raw tour pipeline inputs & local staging (never committed)
+tools/tour-pipeline/fixtures/raw/
+tools/tour-pipeline/local/
+tools/tour-pipeline/reconstructed/

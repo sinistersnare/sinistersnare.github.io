@@ -129,6 +129,11 @@ note-paper.about-note a:hover,
 note-paper.about-note a:focus {
   text-decoration: none;
 }
+a.tour-pin-link {
+  display: inline-block;
+  text-decoration: none;
+  color: inherit;
+}
 note-paper.blog-note h3 a {
   text-decoration: none;
   color: inherit;

@@ -28,6 +28,12 @@ jobs:
           node-version: "24"
           cache: "pnpm"
 
+      - name: Install root devDependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Build cork-board & tour TypeScript bundles
+        run: pnpm run build:cork:ts && pnpm run build:tour:ts
+
       - name: Install React app dependencies (all)
         run: |
           for d in applications/*; do
