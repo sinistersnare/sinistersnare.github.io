@@ -1,4 +1,5 @@
-export type RouteSource = "reconstructed" | "recorded";
+export type RouteSource = "reconstructed" | "recorded" | "transit";
+export type DaySource = RouteSource | "mixed" | "rest";
 
 export interface RoutePoint {
   lon: number;
@@ -25,7 +26,7 @@ export interface DayRouteFeatureProperties {
   date: string;
   title: string;
   location: string;
-  source: RouteSource;
+  source: RouteSource | "rest";
   stats: DayStats;
   /** [minX, minY, width, height] in SVG viewBox space */
   svg_bbox: [number, number, number, number];
@@ -39,6 +40,10 @@ export interface DayRouteFeature {
   type: "Feature";
   properties: DayRouteFeatureProperties;
   geometry:
+    | {
+        type: "Point";
+        coordinates: [number, number] | [number, number, number];
+      }
     | {
         type: "LineString";
         coordinates: ([number, number] | [number, number, number])[];
@@ -58,7 +63,9 @@ export interface MergedRouteGeoJSON {
     total_elevation_gain_ft: number;
     recorded_distance_mi: number;
     reconstructed_distance_mi: number;
+    transit_distance_mi?: number;
     day_count: number;
+    rest_day_count?: number;
     svg_viewbox: [number, number, number, number];
   };
   features: DayRouteFeature[];
@@ -134,6 +141,49 @@ export type DayBlock =
       text: string;
     };
 
+export interface DayGalleryPhoto {
+  kind: "photo";
+  id: string;
+  filename: string;
+  time: string;
+  time_display: string;
+  thumb: string;
+  src_webp_800: string;
+  src_jpg_800: string;
+  src_webp_1600?: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+}
+
+export interface DayGalleryVideo {
+  kind: "video";
+  id: string;
+  filename: string;
+  time: string;
+  time_display: string;
+  thumb: string;
+  poster: string;
+  src_mp4: string;
+  width: number;
+  height: number;
+  duration_sec: number;
+  duration_label: string;
+  caption?: string;
+}
+
+export type DayGalleryItem = DayGalleryPhoto | DayGalleryVideo;
+
+export interface DayMediaGallery {
+  photo_count: number;
+  video_count: number;
+  total_count: number;
+  overflow_count: number;
+  previews: DayGalleryItem[];
+  items: DayGalleryItem[];
+}
+
 export interface ChronicleDay {
   id: string;
   day_number: number;
@@ -142,11 +192,13 @@ export interface ChronicleDay {
   title: string;
   location: string;
   state: string;
-  source: RouteSource;
+  source: DaySource;
+  sources?: RouteSource[];
   camp?: string;
   weather?: string;
   summary: string;
   stats: DayStats;
+  media?: DayMediaGallery;
   blocks: DayBlock[];
 }
 
@@ -160,11 +212,16 @@ export interface ChronicleDocument {
   intro: string;
   totals: {
     days: number;
+    riding_days?: number;
+    rest_days?: number;
+    total_photos?: number;
+    total_videos?: number;
     distance_mi: number;
     distance_km: number;
     elevation_gain_ft: number;
     recorded_distance_mi: number;
     reconstructed_distance_mi: number;
+    transit_distance_mi?: number;
     states_crossed: string[];
   };
   days: ChronicleDay[];

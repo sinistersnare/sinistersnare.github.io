@@ -1,0 +1,15 @@
+# November 13, 2026 — mixed (77.1 mi)
+# Track source: Santa_Rosa_to_Villanueva__on_11_13_26_UNFINISHED__(.gpx, The_Car_Ride_to_Las_Vegas.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Santa Rosa → Las Vegas, NM (Bike + Car Ride)"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Santa_Rosa_to_Villanueva__on_11_13_26_UNFINISHED__(.gpx, The_Car_Ride_to_Las_Vegas.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

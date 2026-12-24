@@ -1,0 +1,15 @@
+# November 27, 2026 — recorded (45.1 mi)
+# Track source: The_Climb_to_Kingston_on_11_27_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "The Climb to Kingston"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (The_Climb_to_Kingston_on_11_27_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

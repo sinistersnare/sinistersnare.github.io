@@ -4,7 +4,7 @@ export interface RouteFeatureProps {
   date: string;
   title: string;
   location: string;
-  source: "reconstructed" | "recorded";
+  source: "reconstructed" | "recorded" | "transit" | "rest";
   stats: {
     distance_mi: number;
     distance_km: number;
@@ -34,9 +34,10 @@ export interface RouteGeoJSON {
 export interface DayMeta {
   id: string;
   dayNumber: number;
+  dateShort: string;
   location: string;
   state: string;
-  source: "reconstructed" | "recorded";
+  source: "reconstructed" | "recorded" | "transit" | "mixed" | "rest";
   distanceMi: number;
   elevationFt: number;
   cumMi: number;

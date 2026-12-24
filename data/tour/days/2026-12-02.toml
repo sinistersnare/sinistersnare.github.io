@@ -1,0 +1,15 @@
+# December 2, 2026 — recorded (56.8 mi)
+# Track source: Benson_to_Tucson_.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Benson to Tucson"
+location = "AZ"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Benson_to_Tucson_.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

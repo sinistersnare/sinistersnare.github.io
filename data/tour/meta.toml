@@ -1,0 +1,11 @@
+# Top-level masthead copy for the tour chronicle.
+# Edit freely; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Cross-Country Bicycle Tour"
+subtitle = "Potomac to Pacific — Field Dossier & Hypermedia Route Chronicle"
+route_name = "North Potomac, MD → San Diego, CA"
+media_base_url = "./media"
+
+intro = """
+A coast-to-coast bicycle tour chronicle combining retroactively traced C&O/GAP and trail miles (blue dashed), non-bike vehicle transit (green dashed), and recorded RideWithGPS tracks (solid terracotta) all the way to the Pacific in San Diego.
+"""

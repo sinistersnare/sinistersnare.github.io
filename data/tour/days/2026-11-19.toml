@@ -1,0 +1,15 @@
+# November 19, 2026 — recorded (17.6 mi)
+# Track source: back_to_Santa_Fe.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "back to Santa Fe"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (back_to_Santa_Fe.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

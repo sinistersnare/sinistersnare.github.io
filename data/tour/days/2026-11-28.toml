@@ -1,0 +1,15 @@
+# November 28, 2026 — recorded (49.4 mi)
+# Track source: Kingston_to_Silver_City__on_11_28_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Kingston to Silver City"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Kingston_to_Silver_City__on_11_28_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

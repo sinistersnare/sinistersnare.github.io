@@ -30,10 +30,19 @@ export function initTourChronicle(): void {
     dayMetaById.set(id, {
       id,
       dayNumber: Number(el.dataset.dayNumber || 0),
+      dateShort: (el.dataset.dateDisplay || "").replace(/,\s*\d{4}$/, ""),
       location: el.dataset.location || "",
       state: el.dataset.state || "",
       source:
-        el.dataset.source === "reconstructed" ? "reconstructed" : "recorded",
+        el.dataset.source === "rest"
+          ? "rest"
+          : el.dataset.source === "mixed"
+            ? "mixed"
+            : el.dataset.source === "reconstructed"
+              ? "reconstructed"
+              : el.dataset.source === "transit"
+                ? "transit"
+                : "recorded",
       distanceMi: Number(el.dataset.distanceMi || 0),
       elevationFt: Number(el.dataset.elevationFt || 0),
       cumMi: Number(el.dataset.cumMi || 0),
@@ -43,15 +52,27 @@ export function initTourChronicle(): void {
   let currentDayId: string | null = null;
   let suppressObserverUntil = 0;
 
-  const activateDay = (dayId: string, panToDay = true) => {
+  const activateDay = (
+    dayId: string,
+    opts:
+      | boolean
+      | { panToDay?: boolean; forcePan?: boolean; animate?: boolean } = true
+  ) => {
     const meta = dayMetaById.get(dayId);
-    if (!meta || currentDayId === dayId) return;
+    const resolved =
+      typeof opts === "boolean" ? { panToDay: opts } : opts;
+    if (!meta || (currentDayId === dayId && !resolved.forcePan)) return;
     currentDayId = dayId;
 
     articles.forEach((a) =>
       a.classList.toggle("is-active-day", a.dataset.day === dayId)
     );
-    mapEl?.setActiveDay(dayId, { stateCode: meta.state, panToDay });
+    mapEl?.setActiveDay(dayId, {
+      stateCode: meta.state,
+      panToDay: resolved.panToDay,
+      forcePan: resolved.forcePan,
+      animate: resolved.animate,
+    });
     timelineEl?.setActiveDay(meta);
 
     if (activeBadge) {
@@ -77,14 +98,39 @@ export function initTourChronicle(): void {
       // Gracefully degrade (e.g., opened via file:// after Ctrl+S)
     });
 
+  const scrollToArticle = (dayId: string, smooth: boolean) => {
+    const target = articleById.get(dayId);
+    if (!target) return;
+    target.scrollIntoView({
+      behavior: smooth ? "smooth" : "auto",
+      block: "start",
+    });
+    // Re-align once after content-visibility: auto finishes laying out intervening days
+    if (!smooth) {
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+  };
+
   // Two-way Map/Timeline -> Scroll navigation
   document.addEventListener("tour:select-day", (e) => {
     const detail = (e as CustomEvent<{ dayId: string; origin?: string }>).detail;
     const target = articleById.get(detail.dayId);
     if (!target) return;
 
-    suppressObserverUntil = performance.now() + 750;
-    activateDay(detail.dayId, true);
+    const prevNum = currentDayId
+      ? dayMetaById.get(currentDayId)?.dayNumber ?? 0
+      : 0;
+    const nextNum = dayMetaById.get(detail.dayId)?.dayNumber ?? 0;
+    const isShortJump = prevNum > 0 && Math.abs(nextNum - prevNum) <= 4;
+
+    suppressObserverUntil = performance.now() + 1100;
+    activateDay(detail.dayId, {
+      panToDay: true,
+      forcePan: true,
+      animate: true,
+    });
 
     // Collapse mobile drawer after selecting a day so the article is immediately visible
     if (
@@ -95,10 +141,10 @@ export function initTourChronicle(): void {
       mobileDrawer.open = false;
     }
 
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
     if (window.location.hash !== `#${detail.dayId}`) {
-      history.replaceState(null, "", `#${detail.dayId}`);
+      history.pushState({ dayId: detail.dayId }, "", `#${detail.dayId}`);
     }
+    scrollToArticle(detail.dayId, isShortJump);
   });
 
   // Scroll -> Map/Timeline sync via IntersectionObserver
@@ -158,9 +204,39 @@ export function initTourChronicle(): void {
     }
   );
 
+  // Activate initial day from URL fragment (snap immediately on load!) or Day 1 (full US view)
+  const initialHashId = window.location.hash.replace(/^#/, "");
+  if (initialHashId && dayMetaById.has(initialHashId)) {
+    suppressObserverUntil = performance.now() + 1000;
+    activateDay(initialHashId, {
+      panToDay: true,
+      forcePan: true,
+      animate: false,
+    });
+    const hashTarget = articleById.get(initialHashId);
+    if (hashTarget) {
+      requestAnimationFrame(() => {
+        hashTarget.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+  } else if (articles[0]?.dataset.day) {
+    activateDay(articles[0].dataset.day, false);
+  }
+
   for (const article of articles) {
     observer.observe(article);
   }
+
+  // Keep map & scroll synced on direct URL hash edits or browser Back/Forward
+  const syncFromLocationHash = () => {
+    const nextId = window.location.hash.replace(/^#/, "");
+    if (!nextId || !dayMetaById.has(nextId)) return;
+    suppressObserverUntil = performance.now() + 1000;
+    activateDay(nextId, { panToDay: true, forcePan: true, animate: true });
+    scrollToArticle(nextId, false);
+  };
+  window.addEventListener("hashchange", syncFromLocationHash);
+  window.addEventListener("popstate", syncFromLocationHash);
 
   // Collapse mobile drawer by default on narrow viewports so stream is immediately readable
   if (mobileDrawer && window.matchMedia("(max-width: 1023px)").matches) {
@@ -188,13 +264,7 @@ export function initTourChronicle(): void {
     });
   }
 
-  // Activate initial day from URL hash or Day 1 (without zooming immediately on initial load so full US shows first!)
-  const hashId = window.location.hash.replace(/^#/, "");
-  if (hashId && dayMetaById.has(hashId)) {
-    activateDay(hashId, true);
-  } else if (articles[0]?.dataset.day) {
-    activateDay(articles[0].dataset.day, false);
-  }
+  // (Initial activation already ran before observer.observe above)
 
   // Opportunistic offline Service Worker (production HTTPS only; unregister on localhost to prevent stale dev caches)
   if ("serviceWorker" in navigator) {

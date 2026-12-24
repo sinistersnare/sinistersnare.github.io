@@ -20,15 +20,22 @@ export class TourTimelineElement extends HTMLElement {
     this.rail = this.querySelector<HTMLElement>(".timeline-rail");
 
     this.addEventListener("click", (e) => {
-      const link = (e.target as Element | null)?.closest<HTMLAnchorElement>(
-        "a[data-day]"
-      );
-      if (!link?.dataset.day) return;
+      const originEl =
+        e.target instanceof Element
+          ? e.target
+          : (e.target as Node | null)?.parentElement;
+      const link =
+        originEl?.closest<HTMLElement>("a[data-day]") ??
+        originEl
+          ?.closest("li.timeline-item")
+          ?.querySelector<HTMLElement>("a[data-day]");
+      const dayId = link?.getAttribute("data-day");
+      if (!dayId) return;
       e.preventDefault();
       this.dispatchEvent(
         new CustomEvent("tour:select-day", {
           bubbles: true,
-          detail: { dayId: link.dataset.day, origin: "timeline" },
+          detail: { dayId, origin: "timeline" },
         })
       );
     });
@@ -61,6 +68,17 @@ export class TourTimelineElement extends HTMLElement {
 
     for (const f of route.features) {
       const p = f.properties;
+      if (p.source === "rest") {
+        const x = Number(toX(p.stats.cumulative_mi_start));
+        bands.push(
+          `<a href="#${p.day_id}" data-day="${p.day_id}" class="spark-band spark-band--rest" aria-label="Day ${p.day_number} (Rest day): ${p.title}">` +
+            `<rect class="spark-hit" x="${Math.max(0, x - 4)}" y="0" width="8" height="${H}" />` +
+            `<line class="spark-rest-tick" x1="${x}" y1="${padTop}" x2="${x}" y2="${H - padBot}" />` +
+            `<title>Day ${p.day_number} (Rest day): ${p.title}</title>` +
+            `</a>`
+        );
+        continue;
+      }
       const prof = p.elevation_profile;
       if (prof.length < 2) continue;
 
@@ -123,7 +141,8 @@ export class TourTimelineElement extends HTMLElement {
       const totalSuffix = this.totalDistanceMi
         ? ` / ${this.totalDistanceMi} mi`
         : " mi";
-      this.readout.textContent = `Day ${day.dayNumber} · Mile ${day.cumMi}${totalSuffix}`;
+      const datePrefix = day.dateShort ? `${day.dateShort} · ` : "";
+      this.readout.textContent = `${datePrefix}Day ${day.dayNumber} · Mile ${day.cumMi}${totalSuffix}`;
     }
 
     this.highlightSparkline(day.id);

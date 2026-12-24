@@ -1,0 +1,15 @@
+# September 20, 2026 — mixed (47 mi)
+# Track source: to turkey hollow.gpx, September_20___back_to_O_E_on_9_20_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Clinton → Turkey Hollow (Back to Ohio & Erie)"
+location = "OH"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (to turkey hollow.gpx, September_20___back_to_O_E_on_9_20_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

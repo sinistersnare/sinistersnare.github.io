@@ -14,6 +14,7 @@ const CORE_SHELL_URLS = [
   "./css/tour.css",
   "./js/tour.js",
   "./data/route.geojson",
+  "./data/atlas-detail.json",
 ];
 
 self.addEventListener("install", (event) => {
@@ -109,7 +110,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         } catch {
-          const cached = await cache.match(request);
+          const cached = await cache.match(request, { ignoreSearch: true });
           if (cached) return cached;
           throw new Error("Offline and asset not cached");
         }

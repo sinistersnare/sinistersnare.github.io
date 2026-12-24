@@ -1,0 +1,15 @@
+# November 24, 2026 — recorded (69 mi)
+# Track source: Thru_ABQ_on_11_24_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Thru ABQ"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Thru_ABQ_on_11_24_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

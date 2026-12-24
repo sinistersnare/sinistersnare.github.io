@@ -1,0 +1,15 @@
+# November 9, 2026 — recorded (56.3 mi)
+# Track source: 11_09_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "11/09/26"
+location = "TX"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (11_09_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

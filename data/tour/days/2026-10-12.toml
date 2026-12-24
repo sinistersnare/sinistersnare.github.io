@@ -1,0 +1,15 @@
+# October 12, 2026 — recorded (74.8 mi)
+# Track source: CHI_-__STL_IN_6_DAYS_on_10_12_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "CHI → STL IN 6 DAYS"
+location = "IL"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (CHI_-__STL_IN_6_DAYS_on_10_12_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

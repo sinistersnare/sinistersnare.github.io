@@ -1,0 +1,15 @@
+# November 8, 2026 — recorded (66.4 mi)
+# Track source: Erick_to_Lake_McClellan__on_11_8_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Erick to Lake McClellan"
+location = "OK → TX"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Erick_to_Lake_McClellan__on_11_8_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

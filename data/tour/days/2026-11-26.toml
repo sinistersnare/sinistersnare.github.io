@@ -1,0 +1,15 @@
+# November 26, 2026 — recorded (68.4 mi)
+# Track source: San_Antonio_to_Truth_or_Consequences__on_11_26_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "San Antonio to Truth or Consequences"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (San_Antonio_to_Truth_or_Consequences__on_11_26_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

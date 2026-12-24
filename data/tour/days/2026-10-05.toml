@@ -1,0 +1,15 @@
+# October 5, 2026 — recorded (77.5 mi)
+# Track source: CHITOWN_IN_5_DAYS_on_10_5_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "CHITOWN IN 5 DAYS"
+location = "IN → IL"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (CHITOWN_IN_5_DAYS_on_10_5_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

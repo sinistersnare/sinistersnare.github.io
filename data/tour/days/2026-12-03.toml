@@ -1,0 +1,15 @@
+# December 3, 2026 — recorded (28.1 mi)
+# Track source: Excursion_In_Tucson_.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Excursion In Tucson"
+location = "AZ"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Excursion_In_Tucson_.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

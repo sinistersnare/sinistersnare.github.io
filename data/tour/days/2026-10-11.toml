@@ -1,0 +1,19 @@
+# October 11, 2026 — Zero / Rest Day (1 photo)
+# Auto-created because media was captured on this date.
+# Edit freely; re-running the pipeline will NEVER overwrite this file.
+# Set `draft = true` to hide this rest day from the chronicle.
+
+rest_day = true
+title = "Rest Day (IL)"
+location = "IL"
+state = "IL"
+# camp = ""
+# weather = ""
+# summary = ""
+# exclude_media = []
+
+[[blocks]]
+type = "prose"
+text = """
+Zero day in IL. Replace this placeholder with your rest-day notes.
+"""

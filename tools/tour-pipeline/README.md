@@ -51,16 +51,29 @@ No raw `.gpx`/`.tcx`, full-resolution RAW/JPG photos, or raw Supernote files eve
    ```
 3. Build & preview the site with Zola as usual.
 
-## 4. Flipping Media Hosting to Cloudflare R2 Later
-1. Sync the processed `static/tour/media/` folder (or point `outputs.media_out_dir` to a local staging folder outside git) to your Cloudflare R2 bucket:
+## 4. Processing Photos & Videos and Hosting on Cloudflare R2
+1. Process raw photos & videos (from `tools/tour-pipeline/staged-media/` into gitignored `tools/tour-pipeline/r2-media/`, writing `data/tour/media-index.json`):
    ```bash
-   rclone sync /path/to/staged-media r2:your-bucket/tour --progress
+   node tools/tour-pipeline/process-gart-media.ts
    ```
-2. Change one line in your pipeline config (or `data/tour/chronicle.json`):
-   ```json
-   "media_base_url": "https://media.thedav.is/tour"
+   Re-runs are incremental and skip already up-to-date files.
+2. **Local preview (before R2):** symlink `public/tour/media` to `tools/tour-pipeline/r2-media` after `zola build`:
+   ```bash
+   node tools/tour-pipeline/ingest-local-gpx.ts && zola build
+   ln -sfn ../../tools/tour-pipeline/r2-media public/tour/media
+   python3 -m http.server -d public 1111
    ```
-3. Re-run `zola build`. Every `<picture>`, `<img>`, and `<audio>` element immediately serves from R2 while HTML, CSS, JS, GeoJSON, and the inline SVG map remain self-contained on GitHub Pages.
+3. **Upload to Cloudflare R2 (10 GB free, zero egress):**
+   - Create a Cloudflare R2 bucket (e.g. `thedavis-media`) and attach a custom domain like `media.thedav.is` (with CORS allowing `GET`/`HEAD` from `https://thedav.is` so Service Worker caching works).
+   - Sync the processed folder once with `rclone`:
+     ```bash
+     rclone sync tools/tour-pipeline/r2-media r2:thedavis-media/tour --progress
+     ```
+   - Flip one line in [data/tour/meta.toml](../../data/tour/meta.toml):
+     ```toml
+     media_base_url = "https://media.thedav.is/tour"
+     ```
+   - Re-run `node tools/tour-pipeline/ingest-local-gpx.ts && zola build` and push! Every photo, thumbnail, video, and poster immediately serves from R2 while HTML, CSS, JS, GeoJSON, and the inline SVG atlas stay tiny on GitHub Pages.
 
 ## Regenerating Sample Fixtures
 ```bash

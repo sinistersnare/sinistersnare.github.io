@@ -1,0 +1,15 @@
+# October 20, 2026 — recorded (53.3 mi)
+# Track source: STL-__Lawrence_on_10_20_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "STL → Lawrence"
+location = "MO"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (STL-__Lawrence_on_10_20_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

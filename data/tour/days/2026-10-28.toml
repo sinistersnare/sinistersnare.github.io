@@ -1,0 +1,15 @@
+# October 28, 2026 — recorded (47.8 mi)
+# Track source: KCLAW_on_10_28_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "KCLAW"
+location = "KS"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (KCLAW_on_10_28_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

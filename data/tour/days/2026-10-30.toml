@@ -1,0 +1,15 @@
+# October 30, 2026 — reconstructed (86.7 mi)
+# Track source: LAWJOP.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Lawrence → North of Chanute (Prairie Spirit)"
+location = "KS"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (LAWJOP.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

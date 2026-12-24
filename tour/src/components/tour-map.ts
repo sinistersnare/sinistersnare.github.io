@@ -7,7 +7,7 @@ interface Camera {
 }
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 20;
+const MAX_ZOOM = 40;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -36,6 +36,7 @@ export class TourMapElement extends HTMLElement {
   private animId: number | null = null;
 
   private activeDayId: string | null = null;
+  private hoveredDayId: string | null = null;
   private activeStateCode: string | null = null;
   private featureByDay = new Map<string, RouteFeatureProps>();
 
@@ -76,6 +77,74 @@ export class TourMapElement extends HTMLElement {
     this.bindSvgInteractions();
     this.bindPanZoom();
     this.applyCamera();
+    this.loadAtlasDetail();
+  }
+
+  /** Lazily loads frozen US tributaries, inland lakes, and progressive town labels. */
+  private loadAtlasDetail(): void {
+    const detailUrl = this.getAttribute("data-detail-url");
+    const hydroLayer = this.svg?.querySelector<SVGGElement>(
+      "[data-map-detail-hydro]"
+    );
+    const placesLayer = this.svg?.querySelector<SVGGElement>(
+      "[data-map-detail-places]"
+    );
+    if (!detailUrl || !hydroLayer || !placesLayer) return;
+
+    interface AtlasDetail {
+      lakes_mid: string;
+      lakes_fine: string;
+      rivers_mid: string;
+      rivers_fine: string;
+      places: Array<{ n: string; x: number; y: number; t: 1 | 2 | 3 }>;
+    }
+
+    fetch(detailUrl)
+      .then((res) => (res.ok ? (res.json() as Promise<AtlasDetail>) : null))
+      .then((detail) => {
+        if (!detail) return;
+        const ns = "http://www.w3.org/2000/svg";
+        const addPath = (parent: Element, cls: string, d: string) => {
+          if (!d) return;
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("class", cls);
+          p.setAttribute("d", d);
+          parent.appendChild(p);
+        };
+        addPath(hydroLayer, "map-lake map-lake--mid", detail.lakes_mid);
+        addPath(hydroLayer, "map-lake map-lake--fine", detail.lakes_fine);
+        addPath(hydroLayer, "map-river map-river--mid", detail.rivers_mid);
+        addPath(hydroLayer, "map-river map-river--fine", detail.rivers_fine);
+
+        const frag = document.createDocumentFragment();
+        for (const pl of detail.places) {
+          const g = document.createElementNS(ns, "g");
+          g.setAttribute("class", `map-place map-place--t${pl.t}`);
+          g.setAttribute("transform", `translate(${pl.x} ${pl.y})`);
+
+          const inner = document.createElementNS(ns, "g");
+          inner.setAttribute("class", "map-place-marker");
+
+          const dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("class", "map-place-dot");
+          dot.setAttribute("r", pl.t === 1 ? "2.1" : "1.6");
+          inner.appendChild(dot);
+
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("class", "map-place-label");
+          label.setAttribute("x", "3.8");
+          label.setAttribute("y", "2.4");
+          label.textContent = pl.n;
+          inner.appendChild(label);
+
+          g.appendChild(inner);
+          frag.appendChild(g);
+        }
+        placesLayer.appendChild(frag);
+      })
+      .catch(() => {
+        // Gracefully keep Tier-1 inline SVG hydrography if offline/file://
+      });
   }
 
   public setRouteFeatures(features: RouteFeatureProps[]): void {
@@ -92,7 +161,12 @@ export class TourMapElement extends HTMLElement {
   /** Highlights the active day's segment/pin/state and optionally fits camera to its bbox. */
   public setActiveDay(
     dayId: string,
-    opts?: { stateCode?: string; panToDay?: boolean }
+    opts?: {
+      stateCode?: string;
+      panToDay?: boolean;
+      forcePan?: boolean;
+      animate?: boolean;
+    }
   ): void {
     if (!this.svg) return;
 
@@ -133,12 +207,15 @@ export class TourMapElement extends HTMLElement {
       this.activeStateCode = opts.stateCode;
     }
 
-    if (changed && opts?.panToDay !== false && this.isFollowEnabled()) {
-      this.fitDay(dayId);
+    const shouldPan =
+      opts?.forcePan === true ||
+      (changed && opts?.panToDay !== false && this.isFollowEnabled());
+    if (shouldPan) {
+      this.fitDay(dayId, { animate: opts?.animate ?? true });
     }
   }
 
-  public fitDay(dayId: string): void {
+  public fitDay(dayId: string, opts?: { animate?: boolean }): void {
     // Always read bbox from the rendered inline SVG first so framing can never drift from the DOM
     let bbox: [number, number, number, number] | null = null;
 
@@ -175,7 +252,7 @@ export class TourMapElement extends HTMLElement {
       tx: this.vbW / 2 - cx * k,
       ty: this.vbH / 2 - cy * k,
     });
-    this.animateTo(target, 420);
+    this.animateTo(target, opts?.animate === false ? 0 : 420);
   }
 
   public resetView(): void {
@@ -204,13 +281,36 @@ export class TourMapElement extends HTMLElement {
   private bindSvgInteractions(): void {
     if (!this.svg) return;
 
+    const setHoveredDay = (dayId: string | null) => {
+      if (!this.svg || this.hoveredDayId === dayId) return;
+      this.hoveredDayId = dayId;
+      this.svg
+        .querySelectorAll<SVGElement>(".route-line.is-hovered, .map-pin.is-hovered")
+        .forEach((el) => el.classList.remove("is-hovered"));
+      if (!dayId) return;
+      this.svg
+        .querySelectorAll<SVGElement>(
+          `.route-line[data-day="${CSS.escape(dayId)}"], .map-pin[data-day="${CSS.escape(dayId)}"]`
+        )
+        .forEach((el) => el.classList.add("is-hovered"));
+    };
+
     const showTip = (dayId: string) => {
+      setHoveredDay(dayId);
       if (!this.tooltip) return;
       const feat = this.featureByDay.get(dayId);
       if (feat) {
-        const badge =
-          feat.source === "reconstructed" ? "Reconstructed" : "GPS";
-        this.tooltip.textContent = `Day ${feat.day_number}: ${feat.title} · ${feat.stats.distance_mi} mi · +${feat.stats.elevation_gain_ft} ft (${badge})`;
+        if (feat.source === "rest") {
+          this.tooltip.textContent = `Day ${feat.day_number}: ${feat.title} · Rest day (${feat.location}, Mile ${feat.stats.cumulative_mi_end})`;
+        } else {
+          const badge =
+            feat.source === "transit"
+              ? "Non-bike transit"
+              : feat.source === "reconstructed"
+                ? "Reconstructed"
+                : "GPS";
+          this.tooltip.textContent = `Day ${feat.day_number}: ${feat.title} · ${feat.stats.distance_mi} mi · +${feat.stats.elevation_gain_ft} ft (${badge})`;
+        }
       } else {
         const link = this.svg?.querySelector<SVGElement>(
           `.map-pin[data-day="${CSS.escape(dayId)}"]`
@@ -221,6 +321,7 @@ export class TourMapElement extends HTMLElement {
     };
 
     const hideTip = () => {
+      setHoveredDay(null);
       if (this.tooltip) this.tooltip.hidden = true;
     };
 
@@ -235,7 +336,14 @@ export class TourMapElement extends HTMLElement {
       const target = (e.target as Element | null)?.closest<SVGElement>(
         ".map-pin, .route-seg-link"
       );
-      if (target) hideTip();
+      if (!target) return;
+      const related = (e.relatedTarget as Element | null)?.closest<SVGElement>(
+        ".map-pin, .route-seg-link"
+      );
+      if (related?.dataset.day && related.dataset.day === target.dataset.day) {
+        return;
+      }
+      hideTip();
     });
 
     this.svg.addEventListener("focusin", (e) => {
@@ -474,6 +582,10 @@ export class TourMapElement extends HTMLElement {
     const markerScale = Math.pow(1 / k, 0.88);
     this.style.setProperty("--map-zoom", k.toFixed(3));
     this.style.setProperty("--map-marker-scale", markerScale.toFixed(4));
+    this.setAttribute(
+      "data-zoom-tier",
+      k >= 5.5 ? "high" : k >= 2.2 ? "mid" : "base"
+    );
     if (this.zoomReadout) {
       this.zoomReadout.textContent = `${k.toFixed(1)}×`;
     }

@@ -1,0 +1,15 @@
+# September 11, 2026 — reconstructed (45.9 mi)
+# Track source: day_3.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Four Locks → Paw Paw / Oldtown (C&O Canal)"
+location = "MD"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (day_3.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

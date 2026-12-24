@@ -1,0 +1,15 @@
+# November 3, 2026 — recorded (62.5 mi)
+# Track source: possible_long_haul_on_11_3_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "possible long haul"
+location = "OK"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (possible_long_haul_on_11_3_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

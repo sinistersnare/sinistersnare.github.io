@@ -1,0 +1,15 @@
+# October 31, 2026 — recorded (11.8 mi)
+# Track source: LAWJOP_on_10_31_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "LAWJOP"
+location = "KS"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (LAWJOP_on_10_31_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

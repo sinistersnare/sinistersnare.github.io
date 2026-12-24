@@ -1,0 +1,15 @@
+# November 12, 2026 — recorded (65.2 mi)
+# Track source: Tucumcari_to_Santa_Rosa_on_11_12_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Tucumcari to Santa Rosa"
+location = "NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Tucumcari_to_Santa_Rosa_on_11_12_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

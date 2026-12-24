@@ -1,0 +1,15 @@
+# November 10, 2026 — recorded (62.1 mi)
+# Track source: Amarillo_to_Adrian_on_11_10_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Amarillo to Adrian"
+location = "TX"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Amarillo_to_Adrian_on_11_10_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

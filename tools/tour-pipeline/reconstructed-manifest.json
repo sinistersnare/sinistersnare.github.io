@@ -43,6 +43,13 @@
     },
     {
       "date": "2026-09-18",
+      "file": "Car_Ride_to_Steubenville.gpx",
+      "title": "Weirton → Steubenville (Car) + Leesville Hills (First Day in Ohio)",
+      "source": "transit",
+      "order": -1
+    },
+    {
+      "date": "2026-09-18",
       "file": "first_day_in_ohio_Steubenville -_ Leesville Hills (61.2km).gpx",
       "title": "Steubenville → Leesville Hills (First Day in Ohio)"
     },
@@ -70,8 +77,15 @@
     {
       "date": "2026-10-30",
       "file": "LAWJOP.gpx",
-      "title": "Lawrence → North of Chanute (Prairie Spirit)",
+      "title": "Lawrence → Richmond (Prairie Spirit Trail)",
       "clip_start": [38.94923, -95.21902],
+      "clip_end": [38.42750, -95.26336]
+    },
+    {
+      "date": "2026-10-31",
+      "file": "LAWJOP.gpx",
+      "title": "Richmond → Chanute (Prairie Spirit Trail)",
+      "clip_start": [38.42750, -95.26336],
       "clip_end": [37.82168, -95.42810]
     },
     {
@@ -80,6 +94,27 @@
       "title": "Chanute → Coffeyville (KS/OK Border)",
       "clip_start": [37.66360, -95.45286],
       "clip_end": [37.03624, -95.39220]
+    },
+    {
+      "date": "2026-11-13",
+      "file": "The_Car_Ride_to_Las_Vegas.gpx",
+      "title": "Santa Rosa → Las Vegas, NM (Bike + Car Ride)",
+      "source": "transit",
+      "clip_start": [35.08627, -105.01878],
+      "clip_end": [35.57881, -105.21817]
+    },
+    {
+      "date": "2026-12-08",
+      "file": "The_Short_Day_Up_the_Mountain.gpx",
+      "title": "Ocotillo → Laguna Mountains (The Short Day Up the Mountain)",
+      "source": "reconstructed"
+    },
+    {
+      "date": "2026-12-09",
+      "file": "The_Final_Day_(SAN_DIEGO__).gpx",
+      "title": "Laguna Mountains → San Diego (The Final Day!!)",
+      "source": "reconstructed",
+      "clip_end": [32.77796, -117.00601]
     }
   ]
 }

@@ -1,0 +1,22 @@
+# December 5, 2026 — recorded (89.3 mi)
+# Track source: 90_Miles_to_Dateland_on_12_5_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "90 Miles to Dateland"
+location = "AZ"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "phone_note"
+heading = "PHONE NOTE // 2026-12-05"
+text = """
+Another long and quick day! 89 miles, and tomorrow, if all goes well, I'll finish in California!!!!
+
+I was rolling just after 6, and I think the ride was more difficult than yesterday, the downhill wasn't as down, and there was more uphill. Otherwise it was pretty uneventful! Interstate 8 for 79 miles then 10 of frontage before Dateland. I also stopped in Gila Bend for a breakfast burrito :)
+
+In Dateland I got Date ice cream and it was good. Thanks for living up to your name, Dateland!!!
+
+Happy birthday, Dad!
+"""

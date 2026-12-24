@@ -1,0 +1,15 @@
+# September 15, 2026 — reconstructed (45 mi)
+# Track source: day_7_Whitsett -_ Pittsburgh (72.4km).gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Whitsett → Pittsburgh (GAP Finish)"
+location = "PA"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (day_7_Whitsett -_ Pittsburgh (72.4km).gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

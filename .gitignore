@@ -16,3 +16,8 @@ applications/*/dist/
 tools/tour-pipeline/fixtures/raw/
 tools/tour-pipeline/local/
 tools/tour-pipeline/reconstructed/
+tools/tour-pipeline/photos_from_gart/
+tools/tour-pipeline/staged-media/
+tools/tour-pipeline/r2-media/
+tools/tour-pipeline/supernote-png
+tools/tour-pipeline/plaintext-logs

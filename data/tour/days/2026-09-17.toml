@@ -1,0 +1,15 @@
+# September 17, 2026 — reconstructed (38.9 mi)
+# Track source: pgh to weirton.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Pittsburgh → Weirton"
+location = "PA → WV"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (pgh to weirton.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

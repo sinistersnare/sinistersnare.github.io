@@ -5,6 +5,7 @@
   {% set media_base = chronicle.media_base_url | default(value="./media") %}
 {% endif %}
 {% set media_base = media_base | trim_end_matches(pat="/") %}
+{% set build_ts = now() | date(format="%s") %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,7 +15,7 @@
   <meta name="color-scheme" content="light" />
   <title>{{ chronicle.title }} — {{ config.title }}</title>
   <meta name="description" content="{{ page.description | default(value=chronicle.intro) }}" />
-  <link rel="stylesheet" href="./css/tour.css" />
+  <link rel="stylesheet" href="./css/tour.css?v={{ build_ts }}" />
 </head>
 <body>
   <a class="skip-link" href="#chronicle-stream">Skip to daily chronicle</a>
@@ -50,6 +51,7 @@
           <tour-map
             class="tour-map-host"
             data-route-url="./data/route.geojson"
+            data-detail-url="./data/atlas-detail.json"
           >
             <div class="map-toolbar" data-map-toolbar hidden>
               <div class="map-toolbar-group" role="group" aria-label="Map zoom controls">
@@ -79,6 +81,18 @@
                 <span class="legend-swatch legend-swatch--recorded" aria-hidden="true"></span>
                 <span>Recorded GPS ({{ chronicle.totals.recorded_distance_mi }} mi)</span>
               </span>
+              {% if chronicle.totals.transit_distance_mi %}
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--transit" aria-hidden="true"></span>
+                <span>Non-bike transit ({{ chronicle.totals.transit_distance_mi }} mi)</span>
+              </span>
+              {% endif %}
+              {% if chronicle.totals.rest_days and chronicle.totals.rest_days > 0 %}
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--rest" aria-hidden="true"></span>
+                <span>Rest / zero day ({{ chronicle.totals.rest_days }})</span>
+              </span>
+              {% endif %}
             </div>
           </tour-map>
 
@@ -106,7 +120,7 @@
                   >
                     <span class="timeline-day-num">{% if day.day_number < 10 %}0{% endif %}{{ day.day_number }}</span>
                     <span class="timeline-day-state">{{ day.state }}</span>
-                    <span class="timeline-day-mi">{{ day.stats.distance_mi | round }}m</span>
+                    <span class="timeline-day-mi">{% if day.source == "rest" %}ZERO{% else %}{{ day.stats.distance_mi | round }}m{% endif %}</span>
                   </a>
                 </li>
                 {% endfor %}
@@ -158,6 +172,7 @@
           class="day-entry day-entry--{{ day.source }}"
           data-day="{{ day.id }}"
           data-day-number="{{ day.day_number }}"
+          data-date-display="{{ day.date_display }}"
           data-source="{{ day.source }}"
           data-state="{{ day.state }}"
           data-location="{{ day.location }}"
@@ -172,8 +187,18 @@
               </span>
               <time class="day-date" datetime="{{ day.date }}">{{ day.date_display }}</time>
               <span class="source-pill source-pill--{{ day.source }}">
-                {% if day.source == "reconstructed" %}
+                {% if day.source == "rest" %}
+                  Zero / Rest Day
+                {% elif day.source == "mixed" %}
+                  {% if day.sources and "transit" in day.sources %}
+                    Mixed (Bike + Transit)
+                  {% else %}
+                    Mixed (Traced + GPS)
+                  {% endif %}
+                {% elif day.source == "reconstructed" %}
                   Reconstructed Trail
+                {% elif day.source == "transit" %}
+                  Non-Bike Transit
                 {% else %}
                   Recorded GPS
                 {% endif %}
@@ -187,6 +212,16 @@
             {% endif %}
 
             <dl class="day-telemetry" aria-label="Day {{ day.day_number }} ride telemetry">
+              {% if day.source == "rest" %}
+              <div>
+                <dt>Stage</dt>
+                <dd>0 mi <span class="muted">(Rest day)</span></dd>
+              </div>
+              <div>
+                <dt>Tour Mile</dt>
+                <dd>{{ day.stats.cumulative_mi_end }} mi</dd>
+              </div>
+              {% else %}
               <div>
                 <dt>Stage</dt>
                 <dd>{{ day.stats.distance_mi }} mi <span class="muted">({{ day.stats.distance_km }} km)</span></dd>
@@ -199,6 +234,7 @@
                 <dt>Tour Mile</dt>
                 <dd>{{ day.stats.cumulative_mi_end }} mi</dd>
               </div>
+              {% endif %}
               {% if day.camp %}
               <div>
                 <dt>Camp</dt>
@@ -215,6 +251,109 @@
           </header>
 
           <div class="day-collage">
+            {% if day.media and day.media.total_count > 0 %}
+              <details class="day-media-drawer" data-media-drawer>
+                <summary class="day-media-summary">
+                  <div class="media-summary-info">
+                    <span class="media-summary-kicker">Field Gallery</span>
+                    <span class="media-summary-count">
+                      {% if day.media.photo_count > 0 %}{{ day.media.photo_count }} photo{% if day.media.photo_count != 1 %}s{% endif %}{% endif %}{% if day.media.photo_count > 0 and day.media.video_count > 0 %} &middot; {% endif %}{% if day.media.video_count > 0 %}{{ day.media.video_count }} video{% if day.media.video_count != 1 %}s{% endif %}{% endif %}
+                    </span>
+                  </div>
+                  <div class="media-preview-strip" aria-hidden="true">
+                    {% for prev in day.media.previews %}
+                      <span class="media-preview-thumb{% if prev.kind == 'video' %} media-preview-thumb--video{% endif %}">
+                        <img
+                          src="{{ media_base | safe }}/{{ prev.thumb | safe }}"
+                          width="52"
+                          height="52"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        {% if prev.kind == "video" %}
+                          <span class="preview-play-badge">&#9654;</span>
+                        {% endif %}
+                        {% if loop.last and day.media.overflow_count > 0 %}
+                          <span class="preview-more-badge">+{{ day.media.overflow_count }}</span>
+                        {% endif %}
+                      </span>
+                    {% endfor %}
+                  </div>
+                </summary>
+
+                <div class="day-media-grid">
+                  {% for item in day.media.items %}
+                    {% if item.kind == "photo" %}
+                      {% set full_src = item.src_webp_1600 | default(value=item.src_jpg_800) %}
+                      <figure class="gallery-tile gallery-tile--photo">
+                        <a
+                          class="gallery-photo-link"
+                          href="{{ media_base | safe }}/{{ full_src | safe }}"
+                          data-lightbox-item
+                          data-lightbox-kind="photo"
+                          data-lightbox-src="{{ media_base | safe }}/{{ full_src | safe }}"
+                          data-lightbox-alt="{{ item.alt }}"
+                          data-lightbox-time="{{ item.time_display }}"
+                          {% if item.caption %}data-lightbox-caption="{{ item.caption }}"{% endif %}
+                          data-lightbox-day-title="Day {{ day.day_number }} · {{ day.date_display }}"
+                        >
+                          <picture>
+                            <source
+                              type="image/webp"
+                              srcset="{{ media_base | safe }}/{{ item.src_webp_800 | safe }}"
+                            />
+                            <img
+                              src="{{ media_base | safe }}/{{ item.src_jpg_800 | safe }}"
+                              width="{{ item.width }}"
+                              height="{{ item.height }}"
+                              alt="{{ item.alt }}"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </picture>
+                        </a>
+                        <figcaption class="gallery-tile-meta">
+                          <span>{{ item.caption | default(value=item.time_display) }}</span>
+                        </figcaption>
+                      </figure>
+                    {% else %}
+                      <figure class="gallery-tile gallery-tile--video">
+                        <video
+                          controls
+                          preload="none"
+                          playsinline
+                          poster="{{ media_base | safe }}/{{ item.poster | safe }}"
+                          width="{{ item.width }}"
+                          height="{{ item.height }}"
+                        >
+                          <source src="{{ media_base | safe }}/{{ item.src_mp4 | safe }}" type="video/mp4" />
+                          <a href="{{ media_base | safe }}/{{ item.src_mp4 | safe }}">Download video ({{ item.duration_label }})</a>
+                        </video>
+                        <figcaption class="gallery-tile-meta">
+                          <span class="video-meta-badge">VIDEO &middot; {{ item.duration_label }}</span>
+                          <span class="gallery-tile-label">{{ item.caption | default(value=item.time_display) }}</span>
+                          <a
+                            class="video-lightbox-trigger"
+                            href="{{ media_base | safe }}/{{ item.src_mp4 | safe }}"
+                            data-lightbox-item
+                            data-lightbox-kind="video"
+                            data-lightbox-src="{{ media_base | safe }}/{{ item.src_mp4 | safe }}"
+                            data-lightbox-poster="{{ media_base | safe }}/{{ item.poster | safe }}"
+                            data-lightbox-time="{{ item.time_display }} · {{ item.duration_label }}"
+                            {% if item.caption %}data-lightbox-caption="{{ item.caption }}"{% endif %}
+                            data-lightbox-day-title="Day {{ day.day_number }} · {{ day.date_display }}"
+                            title="Open video in gallery lightbox"
+                            aria-label="Open video in gallery lightbox"
+                          >&#x2922;</a>
+                        </figcaption>
+                      </figure>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </details>
+            {% endif %}
+
             {% for block in day.blocks %}
               {% if block.type == "prose" %}
                 <p class="block-prose">{{ block.text }}</p>
@@ -246,24 +385,36 @@
 
               {% elif block.type == "photo" %}
                 {% set img = block.image %}
+                {% set full_block_src = img.src_webp_1600 | default(value=img.src_jpg_800) %}
                 <figure class="block-photo block-photo--{{ block.layout | default(value='inline') }}">
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcset="{{ media_base | safe }}/{{ img.src_webp_800 | safe }} 800w{% if img.src_webp_1600 %}, {{ media_base | safe }}/{{ img.src_webp_1600 | safe }} 1600w{% endif %}"
-                      sizes="(max-width: 960px) 94vw, 680px"
-                    />
-                    <img
-                      src="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }}"
-                      srcset="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }} 800w{% if img.src_jpg_1600 %}, {{ media_base | safe }}/{{ img.src_jpg_1600 | safe }} 1600w{% endif %}"
-                      sizes="(max-width: 960px) 94vw, 680px"
-                      width="{{ img.width }}"
-                      height="{{ img.height }}"
-                      alt="{{ img.alt }}"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
+                  <a
+                    class="gallery-photo-link"
+                    href="{{ media_base | safe }}/{{ full_block_src | safe }}"
+                    data-lightbox-item
+                    data-lightbox-kind="photo"
+                    data-lightbox-src="{{ media_base | safe }}/{{ full_block_src | safe }}"
+                    data-lightbox-alt="{{ img.alt }}"
+                    {% if img.caption %}data-lightbox-caption="{{ img.caption }}"{% endif %}
+                    data-lightbox-day-title="Day {{ day.day_number }} · {{ day.date_display }}"
+                  >
+                    <picture>
+                      <source
+                        type="image/webp"
+                        srcset="{{ media_base | safe }}/{{ img.src_webp_800 | safe }} 800w{% if img.src_webp_1600 %}, {{ media_base | safe }}/{{ img.src_webp_1600 | safe }} 1600w{% endif %}"
+                        sizes="(max-width: 960px) 94vw, 680px"
+                      />
+                      <img
+                        src="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }}"
+                        srcset="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }} 800w{% if img.src_jpg_1600 %}, {{ media_base | safe }}/{{ img.src_jpg_1600 | safe }} 1600w{% endif %}"
+                        sizes="(max-width: 960px) 94vw, 680px"
+                        width="{{ img.width }}"
+                        height="{{ img.height }}"
+                        alt="{{ img.alt }}"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  </a>
                   {% if img.caption %}
                     <figcaption>{{ img.caption }}</figcaption>
                   {% endif %}
@@ -272,24 +423,36 @@
               {% elif block.type == "photo_grid" %}
                 <div class="block-photo-grid block-photo-grid--cols-{{ block.columns | default(value=2) }}">
                   {% for img in block.images %}
+                    {% set full_grid_src = img.src_webp_1600 | default(value=img.src_jpg_800) %}
                     <figure class="grid-photo-card grid-photo-card--{{ img.orientation | default(value='landscape') }}">
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcset="{{ media_base | safe }}/{{ img.src_webp_800 | safe }} 800w{% if img.src_webp_1600 %}, {{ media_base | safe }}/{{ img.src_webp_1600 | safe }} 1600w{% endif %}"
-                          sizes="(max-width: 960px) 94vw, 340px"
-                        />
-                        <img
-                          src="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }}"
-                          srcset="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }} 800w{% if img.src_jpg_1600 %}, {{ media_base | safe }}/{{ img.src_jpg_1600 | safe }} 1600w{% endif %}"
-                          sizes="(max-width: 960px) 94vw, 340px"
-                          width="{{ img.width }}"
-                          height="{{ img.height }}"
-                          alt="{{ img.alt }}"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </picture>
+                      <a
+                        class="gallery-photo-link"
+                        href="{{ media_base | safe }}/{{ full_grid_src | safe }}"
+                        data-lightbox-item
+                        data-lightbox-kind="photo"
+                        data-lightbox-src="{{ media_base | safe }}/{{ full_grid_src | safe }}"
+                        data-lightbox-alt="{{ img.alt }}"
+                        {% if img.caption %}data-lightbox-caption="{{ img.caption }}"{% endif %}
+                        data-lightbox-day-title="Day {{ day.day_number }} · {{ day.date_display }}"
+                      >
+                        <picture>
+                          <source
+                            type="image/webp"
+                            srcset="{{ media_base | safe }}/{{ img.src_webp_800 | safe }} 800w{% if img.src_webp_1600 %}, {{ media_base | safe }}/{{ img.src_webp_1600 | safe }} 1600w{% endif %}"
+                            sizes="(max-width: 960px) 94vw, 340px"
+                          />
+                          <img
+                            src="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }}"
+                            srcset="{{ media_base | safe }}/{{ img.src_jpg_800 | safe }} 800w{% if img.src_jpg_1600 %}, {{ media_base | safe }}/{{ img.src_jpg_1600 | safe }} 1600w{% endif %}"
+                            sizes="(max-width: 960px) 94vw, 340px"
+                            width="{{ img.width }}"
+                            height="{{ img.height }}"
+                            alt="{{ img.alt }}"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
+                      </a>
                       {% if img.caption %}
                         <figcaption>{{ img.caption }}</figcaption>
                       {% endif %}
@@ -298,32 +461,91 @@
                 </div>
 
               {% elif block.type == "handwriting" %}
-                <div class="block-handwriting">
-                  {% for sheet in block.pages %}
-                    <figure class="supernote-sheet">
-                      <div class="supernote-ink-surface">
+                {% set first_sheet = block.pages | first %}
+                {% set page_count = block.pages | length %}
+                <div class="block-handwriting" data-media-drawer>
+                  <figure class="supernote-sheet">
+                    <div class="supernote-ink-surface">
+                      <a
+                        class="supernote-zoom-link"
+                        href="{{ media_base | safe }}/{{ first_sheet.src | safe }}"
+                        data-lightbox-item
+                        data-lightbox-kind="photo"
+                        data-lightbox-paper="true"
+                        data-lightbox-src="{{ media_base | safe }}/{{ first_sheet.src | safe }}"
+                        data-lightbox-alt="{{ first_sheet.alt }}"
+                        data-lightbox-time="{{ first_sheet.page_label | default(value='Page 1') }}"
+                        data-lightbox-day-title="Day {{ day.day_number }} · {{ day.date_display }}"
+                      >
                         <img
-                          src="{{ media_base | safe }}/{{ sheet.src | safe }}"
-                          width="{{ sheet.width }}"
-                          height="{{ sheet.height }}"
-                          alt="{{ sheet.alt }}"
+                          src="{{ media_base | safe }}/{{ first_sheet.src | safe }}"
+                          width="{{ first_sheet.width }}"
+                          height="{{ first_sheet.height }}"
+                          alt="{{ first_sheet.alt }}"
                           loading="lazy"
                           decoding="async"
                         />
-                      </div>
-                      <details class="media-transcript">
-                        <summary>
-                          <span>Transcript</span>
-                          {% if sheet.page_label %}
-                            <span class="transcript-meta">{{ sheet.page_label }}</span>
-                          {% endif %}
+                      </a>
+                    </div>
+
+                    {% if page_count > 1 %}
+                      <details class="supernote-more-drawer">
+                        <summary class="supernote-more-summary">
+                          <span>Continue handwritten log</span>
+                          <span class="transcript-meta">+{{ page_count - 1 }} more page{% if page_count - 1 != 1 %}s{% endif %}</span>
                         </summary>
-                        <div class="transcript-body">
-                          <p>{{ sheet.transcript }}</p>
+                        <div class="supernote-more-pages">
+                          {% for sheet in block.pages | slice(start=1) %}
+                            <div class="supernote-ink-surface">
+                              <a
+                                class="supernote-zoom-link"
+                                href="{{ media_base | safe }}/{{ sheet.src | safe }}"
+                                data-lightbox-item
+                                data-lightbox-kind="photo"
+                                data-lightbox-paper="true"
+                                data-lightbox-src="{{ media_base | safe }}/{{ sheet.src | safe }}"
+                                data-lightbox-alt="{{ sheet.alt }}"
+                                data-lightbox-time="{{ sheet.page_label | default(value='Handwritten page') }}"
+                                data-lightbox-day-title="Day {{ day.day_number }} · {{ day.date_display }}"
+                              >
+                                <img
+                                  src="{{ media_base | safe }}/{{ sheet.src | safe }}"
+                                  width="{{ sheet.width }}"
+                                  height="{{ sheet.height }}"
+                                  alt="{{ sheet.alt }}"
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </a>
+                            </div>
+                          {% endfor %}
                         </div>
                       </details>
-                    </figure>
-                  {% endfor %}
+                    {% endif %}
+
+                    <details class="media-transcript">
+                      <summary>
+                        <span>Transcript</span>
+                        <span class="transcript-meta">
+                          {% if page_count > 1 %}
+                            {{ page_count }} handwritten pages
+                          {% elif first_sheet.page_label %}
+                            {{ first_sheet.page_label }}
+                          {% endif %}
+                        </span>
+                      </summary>
+                      <div class="transcript-body">
+                        {% for sheet in block.pages %}
+                          {% if page_count > 1 and sheet.page_label %}
+                            <p class="transcript-page-heading">{{ sheet.page_label }}</p>
+                          {% endif %}
+                          {% for para in sheet.transcript | split(pat="\n\n") %}
+                            <p>{{ para | trim }}</p>
+                          {% endfor %}
+                        {% endfor %}
+                      </div>
+                    </details>
+                  </figure>
                 </div>
 
               {% elif block.type == "audio" %}
@@ -383,6 +605,24 @@
     </main>
   </div>
 
-  <script type="module" src="./js/tour.js"></script>
+  <dialog class="tour-lightbox" id="tour-lightbox" aria-label="Full-size media viewer">
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <span class="lightbox-meta" data-lightbox-meta></span>
+        <div class="lightbox-actions">
+          <button type="button" class="lightbox-btn" data-lightbox-prev aria-label="Previous item">&larr; Prev</button>
+          <button type="button" class="lightbox-btn" data-lightbox-next aria-label="Next item">Next &rarr;</button>
+          <button type="button" class="lightbox-btn lightbox-btn--close" data-lightbox-close aria-label="Close viewer">&times; Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img data-lightbox-img alt="" />
+        <video data-lightbox-video controls playsinline hidden></video>
+      </div>
+      <p class="lightbox-caption" data-lightbox-caption hidden></p>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/tour.js?v={{ build_ts }}"></script>
 </body>
 </html>

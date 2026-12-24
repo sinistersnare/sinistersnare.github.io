@@ -16,12 +16,30 @@ import type {
   ChronicleDay,
   ChronicleDocument,
   DayBlock,
+  DayGalleryItem,
+  DayMediaGallery,
   DayRouteFeature,
+  DaySource,
   DayStats,
+  HandwritingAsset,
+  ImageAsset,
   MergedRouteGeoJSON,
   RoutePoint,
   RouteSource,
 } from "./lib/types.ts";
+import {
+  loadTomlDirectory,
+  loadTomlFiles,
+  writeRestDayTemplate,
+  writeStarterDayToml,
+  writeStarterMetaToml,
+  writeStarterRestDayToml,
+} from "./lib/toml.ts";
+import type { DayMediaItem, MediaIndex } from "./process-gart-media.ts";
+import type { SupernoteIndex, SupernoteIndexItem } from "./import-supernote.ts";
+import { processPhoto } from "./process-photos.ts";
+import { processSupernotePng } from "./process-supernote.ts";
+import { processAudio } from "./process-audio.ts";
 import { generateSvgMap } from "./generate-svg-map.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -218,10 +236,10 @@ interface ReconstructedManifestEntry {
   date: string;
   file: string;
   title?: string;
+  source?: "reconstructed" | "transit";
+  order?: number;
   clip_at_recorded_overlap?: boolean;
-  /** Optional [lat, lon] to slice start of a longer planned route to an exact gap boundary */
   clip_start?: [number, number];
-  /** Optional [lat, lon] to slice end of a longer planned route to an exact gap boundary */
   clip_end?: [number, number];
 }
 
@@ -229,10 +247,110 @@ interface TrackPiece {
   file: string;
   title: string;
   source: RouteSource;
+  order?: number;
   points: RoutePoint[];
   startMs: number;
   date: string;
   clipAtRecordedOverlap?: boolean;
+}
+
+interface TourMetaToml {
+  title?: string;
+  subtitle?: string;
+  route_name?: string;
+  media_base_url?: string;
+  intro?: string;
+}
+
+interface DayEditorialToml {
+  draft?: boolean;
+  rest_day?: boolean;
+  title?: string;
+  location?: string;
+  state?: string;
+  coords?: [number, number]; // [lat, lon]
+  camp?: string;
+  weather?: string;
+  summary?: string;
+  hide_route_note?: boolean;
+  exclude_media?: string[];
+  media_captions?: Record<string, string>;
+  blocks?: Record<string, unknown>[];
+}
+
+function formatTimeDisplay(hhmmss: string): string {
+  const [hStr, mStr] = hhmmss.split(":");
+  const h = Number(hStr);
+  if (!Number.isFinite(h) || !mStr) return hhmmss;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${mStr} ${suffix}`;
+}
+
+function buildDayMediaGallery(
+  rawItems: DayMediaItem[] | undefined,
+  dayNumber: number,
+  dateDisplay: string,
+  editorial?: DayEditorialToml
+): DayMediaGallery | undefined {
+  if (!rawItems || rawItems.length === 0) return undefined;
+  const excluded = new Set(editorial?.exclude_media ?? []);
+  const captions = editorial?.media_captions ?? {};
+  const items: DayGalleryItem[] = [];
+  let photoCount = 0;
+  let videoCount = 0;
+
+  for (const item of rawItems) {
+    if (excluded.has(item.filename) || excluded.has(item.id)) continue;
+    const timeDisplay = formatTimeDisplay(item.time);
+    const caption = captions[item.filename] ?? captions[item.id] ?? item.caption;
+    if (item.kind === "photo") {
+      photoCount++;
+      items.push({
+        kind: "photo",
+        id: item.id,
+        filename: item.filename,
+        time: item.time,
+        time_display: timeDisplay,
+        thumb: item.thumb,
+        src_webp_800: item.src_webp_800,
+        src_jpg_800: item.src_jpg_800,
+        ...(item.src_webp_1600 ? { src_webp_1600: item.src_webp_1600 } : {}),
+        width: item.width,
+        height: item.height,
+        alt: caption ?? `Field photo from Day ${dayNumber} (${dateDisplay}, ${timeDisplay})`,
+        ...(caption ? { caption } : {}),
+      });
+    } else {
+      videoCount++;
+      items.push({
+        kind: "video",
+        id: item.id,
+        filename: item.filename,
+        time: item.time,
+        time_display: timeDisplay,
+        thumb: item.thumb,
+        poster: item.poster,
+        src_mp4: item.src_mp4,
+        width: item.width,
+        height: item.height,
+        duration_sec: item.duration_sec,
+        duration_label: item.duration_label,
+        ...(caption ? { caption } : {}),
+      });
+    }
+  }
+
+  if (items.length === 0) return undefined;
+  const previews = items.slice(0, 4);
+  return {
+    photo_count: photoCount,
+    video_count: videoCount,
+    total_count: items.length,
+    overflow_count: Math.max(0, items.length - previews.length),
+    previews,
+    items,
+  };
 }
 
 function computeMovingSeconds(points: RoutePoint[]): number {
@@ -273,12 +391,10 @@ function sliceTrackByAnchors(
   let startIdx = 0;
   let endIdx = points.length - 1;
   if (clipStart) {
-    const res = findClosestPointIndex(points, clipStart[0], clipStart[1]);
-    startIdx = res.idx;
+    startIdx = findClosestPointIndex(points, clipStart[0], clipStart[1]).idx;
   }
   if (clipEnd) {
-    const res = findClosestPointIndex(points, clipEnd[0], clipEnd[1]);
-    endIdx = res.idx;
+    endIdx = findClosestPointIndex(points, clipEnd[0], clipEnd[1]).idx;
   }
   if (endIdx < startIdx) {
     return points.slice(endIdx, startIdx + 1).reverse();
@@ -288,7 +404,6 @@ function sliceTrackByAnchors(
 
 function clipTrackAtPoint(points: RoutePoint[], target: RoutePoint): RoutePoint[] {
   const { idx, distMi } = findClosestPointIndex(points, target.lat, target.lon);
-  // Only clip if the join point is within 1 mile and leaves a meaningful prefix
   if (distMi <= 1.0 && idx >= 2) {
     return points.slice(0, idx + 1);
   }
@@ -334,6 +449,169 @@ function toGeoJsonGeometry(
     : { type: "MultiLineString", coordinates: segments.map((s) => s.map(toCoord)) };
 }
 
+/** Resolves TOML editorial blocks, automatically processing any `raw_file` media references. */
+function resolveEditorialBlocks(
+  rawBlocks: Record<string, unknown>[],
+  dayId: string,
+  localDir: string,
+  mediaOutDir: string
+): DayBlock[] {
+  const photosDir = path.join(localDir, "photos");
+  const supernoteDir = path.join(localDir, "supernote");
+  const audioDir = path.join(localDir, "audio");
+
+  const resolveImage = (spec: Record<string, unknown>): ImageAsset => {
+    if (typeof spec.raw_file === "string") {
+      const inPath = path.isAbsolute(spec.raw_file)
+        ? spec.raw_file
+        : path.join(photosDir, spec.raw_file);
+      const base = path.basename(spec.raw_file, path.extname(spec.raw_file));
+      const key = typeof spec.key === "string" ? spec.key : `photos/${dayId}-${base}`;
+      const processed = processPhoto(inPath, mediaOutDir, key, false);
+      return {
+        ...processed,
+        alt: String(spec.alt ?? ""),
+        ...(typeof spec.caption === "string" ? { caption: spec.caption } : {}),
+      };
+    }
+    return spec as unknown as ImageAsset;
+  };
+
+  const out: DayBlock[] = [];
+  for (const b of rawBlocks) {
+    const type = String(b.type ?? "");
+    if (type === "prose" && typeof b.text === "string") {
+      out.push({ type: "prose", text: b.text.trim() });
+    } else if (type === "pullquote" && typeof b.text === "string") {
+      out.push({
+        type: "pullquote",
+        text: b.text.trim(),
+        ...(typeof b.attribution === "string" ? { attribution: b.attribution } : {}),
+      });
+    } else if (type === "field_note" && typeof b.text === "string") {
+      out.push({
+        type: "field_note",
+        label: String(b.label ?? "Field Note"),
+        text: b.text.trim(),
+      });
+    } else if (type === "phone_note" && typeof b.text === "string") {
+      out.push({
+        type: "phone_note",
+        ...(typeof b.heading === "string" ? { heading: b.heading } : {}),
+        ...(typeof b.timestamp === "string" ? { timestamp: b.timestamp } : {}),
+        text: b.text.replace(/^\n+|\n+$/g, ""),
+      });
+    } else if (type === "photo" && b.image && typeof b.image === "object") {
+      out.push({
+        type: "photo",
+        ...(b.layout === "wide" || b.layout === "inline" || b.layout === "inset"
+          ? { layout: b.layout }
+          : {}),
+        image: resolveImage(b.image as Record<string, unknown>),
+      });
+    } else if (type === "photo_grid" && Array.isArray(b.images)) {
+      const images = (b.images as Record<string, unknown>[]).map(resolveImage);
+      out.push({
+        type: "photo_grid",
+        columns: b.columns === 3 ? 3 : 2,
+        images,
+      });
+    } else if (type === "handwriting" && Array.isArray(b.pages)) {
+      const pages: HandwritingAsset[] = (b.pages as Record<string, unknown>[]).map(
+        (pg) => {
+          const transcript = String(pg.transcript ?? "").trim();
+          if (!transcript) {
+            throw new Error(
+              `Missing required transcript for handwriting page in ${dayId}`
+            );
+          }
+          if (typeof pg.raw_file === "string") {
+            const inPath = path.isAbsolute(pg.raw_file)
+              ? pg.raw_file
+              : path.join(supernoteDir, pg.raw_file);
+            const base = path.basename(pg.raw_file, path.extname(pg.raw_file));
+            const key =
+              typeof pg.key === "string" ? pg.key : `notes/${dayId}-${base}.png`;
+            const processed = processSupernotePng(inPath, mediaOutDir, key);
+            return {
+              ...processed,
+              alt: String(pg.alt ?? `Handwritten field note (${dayId})`),
+              ...(typeof pg.page_label === "string"
+                ? { page_label: pg.page_label }
+                : {}),
+              transcript,
+            };
+          }
+          return { ...(pg as unknown as HandwritingAsset), transcript };
+        }
+      );
+      out.push({ type: "handwriting", pages });
+    } else if (type === "audio" && b.audio && typeof b.audio === "object") {
+      const a = b.audio as Record<string, unknown>;
+      const transcript = String(a.transcript ?? "").trim();
+      if (!transcript) {
+        throw new Error(`Missing required transcript for audio clip in ${dayId}`);
+      }
+      if (typeof a.raw_file === "string") {
+        const inPath = path.isAbsolute(a.raw_file)
+          ? a.raw_file
+          : path.join(audioDir, a.raw_file);
+        const base = path.basename(a.raw_file, path.extname(a.raw_file));
+        const key =
+          typeof a.key === "string" ? a.key : `audio/${dayId}-${base}.mp3`;
+        const processed = processAudio(inPath, mediaOutDir, key);
+        out.push({
+          type: "audio",
+          audio: {
+            ...processed,
+            title: String(a.title ?? "Voice Memo"),
+            transcript,
+          },
+        });
+      } else {
+        out.push({ type: "audio", audio: a as unknown as DayBlock & { type: "audio" }["audio"] } as DayBlock);
+      }
+    }
+  }
+  return out;
+}
+
+function isPlaceholderProse(block: DayBlock): boolean {
+  if (block.type !== "prose") return false;
+  return (
+    block.text.includes("Replace this placeholder with your") ||
+    block.text.includes("Replace this placeholder with your rest-day notes")
+  );
+}
+
+function appendSupernoteBlocks(
+  blocks: DayBlock[],
+  items: SupernoteIndexItem[]
+): void {
+  if (!items || items.length === 0) return;
+  const pngPages: HandwritingAsset[] = [];
+  for (const it of items) {
+    if (it.status === "keep" && it.src && it.width && it.height) {
+      pngPages.push({
+        src: it.src,
+        width: it.width,
+        height: it.height,
+        alt: it.alt,
+        page_label: it.page_label,
+        transcript: it.transcript,
+      });
+    } else if (it.status === "text-only" && it.transcript.trim()) {
+      for (const para of it.transcript.split(/\n{2,}/)) {
+        const t = para.trim();
+        if (t) blocks.push({ type: "prose", text: t });
+      }
+    }
+  }
+  if (pngPages.length > 0) {
+    blocks.push({ type: "handwriting", pages: pngPages });
+  }
+}
+
 function main() {
   const localDir = process.argv[2] ?? path.join(__dirname, "local");
   const reconstructedDir = path.join(__dirname, "reconstructed");
@@ -342,17 +620,45 @@ function main() {
   const svgWidth = 960;
   const svgHeight = 580;
 
+  const daysTomlDir = path.join(REPO_ROOT, "data/tour/days");
+  const metaTomlPath = path.join(REPO_ROOT, "data/tour/meta.toml");
+  const mediaIndexPath = path.join(REPO_ROOT, "data/tour/media-index.json");
+  const supernoteIndexPath = path.join(REPO_ROOT, "data/tour/supernote-index.json");
+  const mediaOutDir = path.join(REPO_ROOT, "static/tour/media");
+
+  writeStarterMetaToml(metaTomlPath);
+  writeRestDayTemplate(daysTomlDir);
+
+  const metaMap = loadTomlFiles<TourMetaToml>([metaTomlPath]);
+  const metaCfg = metaMap.get(metaTomlPath) ?? {};
+
+  const mediaIndex: MediaIndex | null = existsSync(mediaIndexPath)
+    ? (JSON.parse(readFileSync(mediaIndexPath, "utf8")) as MediaIndex)
+    : null;
+  const supernoteIndex: SupernoteIndex | null = existsSync(supernoteIndexPath)
+    ? (JSON.parse(readFileSync(supernoteIndexPath, "utf8")) as SupernoteIndex)
+    : null;
+
+  // Load all existing per-day editorial TOML files keyed by YYYY-MM-DD filename
+  const editorialByDate = new Map<string, DayEditorialToml>();
+  for (const [absPath, parsed] of loadTomlDirectory<DayEditorialToml>(daysTomlDir)) {
+    const base = path.basename(absPath, ".toml");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(base)) {
+      editorialByDate.set(base, parsed);
+    }
+  }
+
   const states = loadStatePolygons();
   const projection = createAlbersContiguousUS(svgWidth, svgHeight);
 
-  const byDate = new Map<string, TrackPiece[]>();
+  const tracksByDate = new Map<string, TrackPiece[]>();
   const addPiece = (piece: TrackPiece) => {
-    const list = byDate.get(piece.date) ?? [];
+    const list = tracksByDate.get(piece.date) ?? [];
     list.push(piece);
-    byDate.set(piece.date, list);
+    tracksByDate.set(piece.date, list);
   };
 
-  // 1. Load reconstructed tracks from manifest
+  // 1. Load reconstructed / transit tracks from manifest
   let reconstructedFileCount = 0;
   if (existsSync(manifestPath) && existsSync(reconstructedDir)) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
@@ -373,9 +679,14 @@ function main() {
       addPiece({
         file: entry.file,
         title: entry.title ?? cleanTrackTitle(name, entry.file),
-        source: "reconstructed",
+        source: entry.source ?? "reconstructed",
+        order: entry.order,
         points,
-        startMs: Date.parse(`${entry.date}T08:00:00Z`),
+        startMs: Date.parse(
+          entry.source === "transit"
+            ? `${entry.date}T23:00:00Z`
+            : `${entry.date}T08:00:00Z`
+        ),
         date: entry.date,
         clipAtRecordedOverlap: entry.clip_at_recorded_overlap,
       });
@@ -409,12 +720,47 @@ function main() {
     }
   }
 
-  const sortedDates = Array.from(byDate.keys()).sort();
+  // 3. Union of all riding dates + any zero/rest-day TOML files + rest dates with media or Supernote logs
+  const allDatesSet = new Set<string>(tracksByDate.keys());
+  if (mediaIndex) {
+    for (const [date, items] of Object.entries(mediaIndex.by_date)) {
+      if (tracksByDate.has(date) || items.length === 0) continue;
+      const existingEd = editorialByDate.get(date);
+      if (existingEd?.draft) continue;
+      allDatesSet.add(date);
+    }
+  }
+  if (supernoteIndex) {
+    for (const [date, items] of Object.entries(supernoteIndex.by_date)) {
+      if (tracksByDate.has(date) || items.length === 0) continue;
+      const existingEd = editorialByDate.get(date);
+      if (existingEd?.draft) continue;
+      allDatesSet.add(date);
+    }
+  }
+  for (const [date, ed] of editorialByDate.entries()) {
+    if (tracksByDate.has(date)) continue;
+    if (ed.draft) continue;
+    const hasContent =
+      Boolean(ed.title && ed.title.trim()) ||
+      (Array.isArray(ed.blocks) && ed.blocks.length > 0);
+    if (hasContent) {
+      allDatesSet.add(date);
+    }
+  }
+
+  const sortedDates = Array.from(allDatesSet).sort();
 
   let cumulativeMi = 0;
   let totalElevationGainFt = 0;
   let totalRecordedMi = 0;
   let totalReconstructedMi = 0;
+  let totalTransitMi = 0;
+  let ridingDayCount = 0;
+  let restDayCount = 0;
+  let totalGalleryPhotos = 0;
+  let totalGalleryVideos = 0;
+  let scaffoldedTomlCount = 0;
 
   const statesCrossed: string[] = [];
   const seenStates = new Set<string>();
@@ -431,18 +777,147 @@ function main() {
     const date = sortedDates[i];
     const dayNum = i + 1;
     const dayId = `day-${String(dayNum).padStart(2, "0")}`;
+    const editorial = editorialByDate.get(date);
+    const pieces = tracksByDate.get(date);
 
-    const pieces = byDate.get(date)!;
-    // Order reconstructed before recorded within the same day, and sort recorded by timestamp
+    // ---------- CASE A: Zero Day / Rest Day (no GPX track, has editorial TOML or media) ----------
+    if (!pieces || pieces.length === 0) {
+      restDayCount++;
+      const ed: DayEditorialToml = editorial ?? {};
+      let anchorLon = prevEndPt?.lon ?? -77.2485;
+      let anchorLat = prevEndPt?.lat ?? 39.127;
+      if (
+        Array.isArray(ed.coords) &&
+        ed.coords.length === 2 &&
+        Number.isFinite(ed.coords[0]) &&
+        Number.isFinite(ed.coords[1])
+      ) {
+        anchorLat = ed.coords[0];
+        anchorLon = ed.coords[1];
+      }
+
+      const st = ed.state?.trim() || lookupState(anchorLon, anchorLat, states);
+      if (!seenStates.has(st)) {
+        seenStates.add(st);
+        statesCrossed.push(st);
+      }
+
+      const [px, py] = projection.project(anchorLon, anchorLat);
+      const svg_bbox: [number, number, number, number] = [px, py, 1, 1];
+
+      const stats: DayStats = {
+        distance_mi: 0,
+        distance_km: 0,
+        elevation_gain_ft: 0,
+        elevation_gain_m: 0,
+        elevation_min_ft: 0,
+        elevation_max_ft: 0,
+        cumulative_mi_start: cumulativeMi,
+        cumulative_mi_end: cumulativeMi,
+      };
+
+      const media = buildDayMediaGallery(
+        mediaIndex?.by_date[date],
+        dayNum,
+        formatDateDisplay(date),
+        ed
+      );
+      if (media) {
+        totalGalleryPhotos += media.photo_count;
+        totalGalleryVideos += media.video_count;
+      }
+
+      const title = ed.title?.trim() || `Rest Day (${st})`;
+      const location = ed.location?.trim() || st;
+
+      // Auto-scaffold zero-day TOML file non-destructively when triggered by media
+      const restTomlPath = path.join(daysTomlDir, `${date}.toml`);
+      if (!existsSync(restTomlPath)) {
+        writeStarterRestDayToml(restTomlPath, {
+          date,
+          dateDisplay: formatDateDisplay(date),
+          title,
+          location,
+          state: st,
+          photoCount: media?.photo_count ?? 0,
+          videoCount: media?.video_count ?? 0,
+        });
+        scaffoldedTomlCount++;
+      }
+
+      const summary =
+        ed.summary?.trim() ||
+        `Zero day in ${location} (Tour Mile ${cumulativeMi}).`;
+      const blocks: DayBlock[] = [];
+      const snItems = supernoteIndex?.by_date[date] ?? [];
+      appendSupernoteBlocks(blocks, snItems);
+
+      const rawEdBlocks = Array.isArray(ed.blocks)
+        ? resolveEditorialBlocks(ed.blocks, dayId, localDir, mediaOutDir)
+        : [];
+      for (const b of rawEdBlocks) {
+        if (snItems.length > 0 && isPlaceholderProse(b)) continue;
+        blocks.push(b);
+      }
+
+      features.push({
+        type: "Feature",
+        properties: {
+          day_id: dayId,
+          day_number: dayNum,
+          date,
+          title,
+          location,
+          source: "rest",
+          stats,
+          svg_bbox,
+          svg_pin: [px, py],
+          elevation_profile: [],
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [Number(anchorLon.toFixed(5)), Number(anchorLat.toFixed(5))],
+        },
+      });
+
+      chronicleDays.push({
+        id: dayId,
+        day_number: dayNum,
+        date,
+        date_display: formatDateDisplay(date),
+        title,
+        location,
+        state: st,
+        source: "rest",
+        ...(ed.camp ? { camp: ed.camp } : {}),
+        ...(ed.weather ? { weather: ed.weather } : {}),
+        summary,
+        stats,
+        ...(media ? { media } : {}),
+        blocks,
+      });
+      continue;
+    }
+
+    // ---------- CASE B: Riding / Transit Day ----------
+    ridingDayCount++;
+
+    const defaultRank: Record<RouteSource, number> = {
+      reconstructed: 0,
+      recorded: 10,
+      transit: 20,
+    };
     pieces.sort((a, b) => {
-      if (a.source !== b.source) return a.source === "reconstructed" ? -1 : 1;
+      const ra = a.order ?? defaultRank[a.source];
+      const rb = b.order ?? defaultRank[b.source];
+      if (ra !== rb) return ra - rb;
       return a.startMs - b.startMs;
     });
 
     const reconstructedPieces = pieces.filter((p) => p.source === "reconstructed");
     const recordedPieces = pieces.filter((p) => p.source === "recorded");
+    const transitPieces = pieces.filter((p) => p.source === "transit");
 
-    // If a day has both reconstructed and recorded (e.g., Sep 20), clip overlap cleanly
     if (reconstructedPieces.length > 0 && recordedPieces.length > 0) {
       const firstRecPt = recordedPieces[0].points[0];
       for (const rp of reconstructedPieces) {
@@ -452,12 +927,12 @@ function main() {
       }
     }
 
-    const allOrderedPieces = [...reconstructedPieces, ...recordedPieces];
+    const allOrderedPieces = pieces;
     const allRawPts = allOrderedPieces.flatMap((p) => p.points);
 
-    let distM = 0;
     let recDistM = 0;
     let reconDistM = 0;
+    let transitDistM = 0;
     let gainM = 0;
     let minM = Infinity;
     let maxM = -Infinity;
@@ -465,7 +940,10 @@ function main() {
 
     for (const p of allOrderedPieces) {
       const d = trackDistanceMeters(p.points);
-      distM += d;
+      if (p.source === "transit") {
+        transitDistM += d;
+        continue;
+      }
       if (p.source === "recorded") recDistM += d;
       else reconDistM += d;
 
@@ -488,30 +966,51 @@ function main() {
       }
     }
 
-    const distanceMi = Number((distM * METERS_TO_MILES).toFixed(1));
-    const distanceKm = Number((distM / 1000).toFixed(1));
+    const reconMi = Number((reconDistM * METERS_TO_MILES).toFixed(1));
+    const recMi = Number((recDistM * METERS_TO_MILES).toFixed(1));
+    const transitMi = Number((transitDistM * METERS_TO_MILES).toFixed(1));
+    const distanceMi = Number((reconMi + recMi + transitMi).toFixed(1));
+    const distanceKm = Number((distanceMi / 0.621371192).toFixed(1));
     const elevationGainFt = Math.round(gainM * METERS_TO_FEET);
     const elevationGainM = Math.round(gainM);
     const elevationMinFt = Math.round((Number.isFinite(minM) ? minM : 0) * METERS_TO_FEET);
     const elevationMaxFt = Math.round((Number.isFinite(maxM) ? maxM : 0) * METERS_TO_FEET);
 
     const cumStart = Number(cumulativeMi.toFixed(1));
-    cumulativeMi += distanceMi;
-    const cumEnd = Number(cumulativeMi.toFixed(1));
+    cumulativeMi = Number((cumulativeMi + distanceMi).toFixed(1));
+    const cumEnd = cumulativeMi;
     totalElevationGainFt += elevationGainFt;
-    totalRecordedMi += recDistM * METERS_TO_MILES;
-    totalReconstructedMi += reconDistM * METERS_TO_MILES;
+    totalRecordedMi = Number((totalRecordedMi + recMi).toFixed(1));
+    totalReconstructedMi = Number((totalReconstructedMi + reconMi).toFixed(1));
+    totalTransitMi = Number((totalTransitMi + transitMi).toFixed(1));
 
-    const reconSimp = mergeContinuousSegments(
-      reconstructedPieces.map((p) => p.points),
-      toleranceDeg
-    );
-    const recSimp = mergeContinuousSegments(
-      recordedPieces.map((p) => p.points),
-      toleranceDeg
-    );
+    const sourceGroups: Array<{
+      source: RouteSource;
+      simp: RoutePoint[][];
+      raw: RoutePoint[];
+      offsetMi: number;
+    }> = [];
+    let runningOffset = cumStart;
+    const sourceOrder = Array.from(new Set(allOrderedPieces.map((p) => p.source)));
+    for (const src of sourceOrder) {
+      const srcPieces = allOrderedPieces.filter((p) => p.source === src);
+      const simp = mergeContinuousSegments(
+        srcPieces.map((p) => p.points),
+        toleranceDeg
+      );
+      if (simp.length === 0) continue;
+      const srcMi =
+        src === "reconstructed" ? reconMi : src === "recorded" ? recMi : transitMi;
+      sourceGroups.push({
+        source: src,
+        simp,
+        raw: srcPieces.flatMap((p) => p.points),
+        offsetMi: runningOffset,
+      });
+      runningOffset = Number((runningOffset + srcMi).toFixed(1));
+    }
 
-    const flatAllSimp = [...reconSimp.flat(), ...recSimp.flat()];
+    const flatAllSimp = sourceGroups.flatMap((g) => g.simp.flat());
     const projectedAll = flatAllSimp.map((p) => projection.project(p.lon, p.lat));
     const svg_bbox = computeSvgBBox(projectedAll);
     const midPt = projectedAll[Math.floor(projectedAll.length / 2)] ?? [0, 0];
@@ -528,22 +1027,41 @@ function main() {
       ...(movingSec > 60 ? { moving_time_min: Math.round(movingSec / 60) } : {}),
     };
 
-    const titles = Array.from(new Set(allOrderedPieces.map((p) => p.title)));
-    const title =
-      reconstructedPieces.length > 0 && recordedPieces.length > 0
-        ? reconstructedPieces[0].title
-        : titles.join(" + ");
-    const location =
+    const autoTitles = Array.from(new Set(allOrderedPieces.map((p) => p.title)));
+    const autoTitle =
+      transitPieces.length > 0
+        ? transitPieces[0].title
+        : reconstructedPieces.length > 0 && recordedPieces.length > 0
+          ? reconstructedPieces[0].title
+          : autoTitles.join(" + ");
+    const autoLocation =
       startState === endState ? startState : `${startState} → ${endState}`;
 
-    const dayPrimarySource: RouteSource =
-      recordedPieces.length > 0 && reconstructedPieces.length === 0
-        ? "recorded"
-        : "reconstructed";
+    const daySources: RouteSource[] = sourceOrder;
+    const dayPrimarySource: DaySource =
+      daySources.length > 1 ? "mixed" : (daySources[0] ?? "recorded");
 
-    // Emit separate dashed/solid GeoJSON features when a day spans both reconstructed & recorded!
-    if (reconSimp.length > 0 && recSimp.length > 0) {
-      const reconMi = Number((reconDistM * METERS_TO_MILES).toFixed(1));
+    // Non-destructively scaffold data/tour/days/YYYY-MM-DD.toml if it doesn't exist yet
+    const dayTomlPath = path.join(daysTomlDir, `${date}.toml`);
+    if (!existsSync(dayTomlPath)) {
+      writeStarterDayToml(dayTomlPath, {
+        date,
+        dateDisplay: formatDateDisplay(date),
+        dayNumber: dayNum,
+        title: autoTitle,
+        location: autoLocation,
+        sourceLabel: dayPrimarySource,
+        gpxFiles: allOrderedPieces.map((p) => p.file),
+        distanceMi,
+      });
+      scaffoldedTomlCount++;
+    }
+
+    const title = editorial?.title?.trim() || autoTitle;
+    const location = editorial?.location?.trim() || autoLocation;
+    const state = editorial?.state?.trim() || endState;
+
+    for (const grp of sourceGroups) {
       features.push({
         type: "Feature",
         properties: {
@@ -552,55 +1070,17 @@ function main() {
           date,
           title,
           location,
-          source: "reconstructed",
+          source: grp.source,
           stats,
           svg_bbox,
           svg_pin: midPt,
           elevation_profile: buildElevationProfile(
-            reconstructedPieces.flatMap((p) => p.points),
-            cumStart,
-            14
+            grp.raw,
+            grp.offsetMi,
+            sourceGroups.length > 1 ? 12 : 18
           ),
         },
-        geometry: toGeoJsonGeometry(reconSimp),
-      });
-      features.push({
-        type: "Feature",
-        properties: {
-          day_id: dayId,
-          day_number: dayNum,
-          date,
-          title,
-          location,
-          source: "recorded",
-          stats,
-          svg_bbox,
-          svg_pin: midPt,
-          elevation_profile: buildElevationProfile(
-            recordedPieces.flatMap((p) => p.points),
-            Number((cumStart + reconMi).toFixed(1)),
-            8
-          ),
-        },
-        geometry: toGeoJsonGeometry(recSimp),
-      });
-    } else {
-      const segs = recSimp.length > 0 ? recSimp : reconSimp;
-      features.push({
-        type: "Feature",
-        properties: {
-          day_id: dayId,
-          day_number: dayNum,
-          date,
-          title,
-          location,
-          source: dayPrimarySource,
-          stats,
-          svg_bbox,
-          svg_pin: midPt,
-          elevation_profile: buildElevationProfile(allRawPts, cumStart, 18),
-        },
-        geometry: toGeoJsonGeometry(segs),
+        geometry: toGeoJsonGeometry(grp.simp),
       });
     }
 
@@ -627,30 +1107,74 @@ function main() {
       }
     }
 
-    if (reconstructedPieces.length > 0 && recordedPieces.length > 0) {
-      blocks.push({
-        type: "field_note",
-        label: "Reconstructed → Recorded GPS Transition",
-        text: `First ${(reconDistM * METERS_TO_MILES).toFixed(1)} mi traced as reconstructed route (dashed), seamlessly joining the recorded ${(recDistM * METERS_TO_MILES).toFixed(1)} mi RideWithGPS track (solid) into Turkey Hollow.`,
-      });
-    } else if (dayPrimarySource === "reconstructed") {
+    if (!editorial?.hide_route_note) {
+      if (transitPieces.length > 0) {
+        const parts: string[] = [];
+        for (const src of sourceOrder) {
+          if (src === "transit" && transitMi > 0) parts.push(`${transitMi} mi non-bike transit (green dashed)`);
+          if (src === "reconstructed" && reconMi > 0) parts.push(`${reconMi} mi reconstructed (blue dashed)`);
+          if (src === "recorded" && recMi > 0) parts.push(`${recMi} mi recorded by bicycle (solid terracotta)`);
+        }
+        blocks.push({
+          type: "field_note",
+          label: `Mixed Bike + Non-Bike Transit (${distanceMi} mi total)`,
+          text: `${parts.join(" + ")} = ${distanceMi} mi total.`,
+        });
+      } else if (reconstructedPieces.length > 0 && recordedPieces.length > 0) {
+        blocks.push({
+          type: "field_note",
+          label: `Reconstructed → Recorded GPS Transition (${distanceMi} mi total)`,
+          text: `${reconMi} mi reconstructed (blue dashed) + ${recMi} mi recorded GPS (solid terracotta) = ${distanceMi} mi total.`,
+        });
+      }
+    }
+
+    const snItems = supernoteIndex?.by_date[date] ?? [];
+    appendSupernoteBlocks(blocks, snItems);
+
+    if (editorial && Array.isArray(editorial.blocks)) {
+      const resolvedEd = resolveEditorialBlocks(
+        editorial.blocks,
+        dayId,
+        localDir,
+        mediaOutDir
+      );
+      for (const b of resolvedEd) {
+        if (snItems.length > 0 && isPlaceholderProse(b)) continue;
+        blocks.push(b);
+      }
+    } else if (snItems.length === 0) {
+      const fileList = allOrderedPieces.map((p) => p.file).join(", ");
       blocks.push({
         type: "prose",
-        text: `Reconstructed approximate trail route (${reconstructedPieces.map((p) => p.file).join(", ")}). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest.`,
-      });
-    } else if (recordedPieces.length > 1) {
-      blocks.push({
-        type: "prose",
-        text: `Merged ${recordedPieces.length} same-day GPX recordings: ${recordedPieces
-          .map((f) => `${f.file} (${(trackDistanceMeters(f.points) * METERS_TO_MILES).toFixed(1)} mi)`)
-          .join(", ")}.`,
-      });
-    } else {
-      blocks.push({
-        type: "prose",
-        text: `Recorded GPX track (${recordedPieces[0].file}). Photos, Supernote handwritten pages, and phone notes for this day can be attached in the chronicle manifest.`,
+        text: `Track log (${fileList}). Edit data/tour/days/${date}.toml to add your notes, Supernote handwriting pages, phone logs, or photos.`,
       });
     }
+
+    const breakdownParts: string[] = [];
+    for (const src of sourceOrder) {
+      if (src === "reconstructed" && reconMi > 0 && sourceOrder.length > 1)
+        breakdownParts.push(`${reconMi} mi reconstructed`);
+      if (src === "recorded" && recMi > 0 && sourceOrder.length > 1)
+        breakdownParts.push(`${recMi} mi biked GPS`);
+      if (src === "transit" && transitMi > 0)
+        breakdownParts.push(`${transitMi} mi non-bike transit`);
+    }
+    const breakdownSuffix =
+      breakdownParts.length > 1 ? ` (${breakdownParts.join(" + ")})` : "";
+
+    const media = buildDayMediaGallery(
+      mediaIndex?.by_date[date],
+      dayNum,
+      formatDateDisplay(date),
+      editorial
+    );
+    if (media) {
+      totalGalleryPhotos += media.photo_count;
+      totalGalleryVideos += media.video_count;
+    }
+
+    const autoSummary = `${distanceMi} miles across ${location}${breakdownSuffix} — +${elevationGainFt.toLocaleString()} ft biked climbing, max elevation ${elevationMaxFt.toLocaleString()} ft.`;
 
     chronicleDays.push({
       id: dayId,
@@ -659,10 +1183,14 @@ function main() {
       date_display: formatDateDisplay(date),
       title,
       location,
-      state: endState,
+      state,
       source: dayPrimarySource,
-      summary: `${distanceMi} miles across ${location} (+${elevationGainFt.toLocaleString()} ft climbing, max elevation ${elevationMaxFt.toLocaleString()} ft).`,
+      sources: daySources,
+      ...(editorial?.camp ? { camp: editorial.camp } : {}),
+      ...(editorial?.weather ? { weather: editorial.weather } : {}),
+      summary: editorial?.summary?.trim() || autoSummary,
       stats,
+      ...(media ? { media } : {}),
       blocks,
     });
 
@@ -675,6 +1203,7 @@ function main() {
   const totalDistKm = Number((cumulativeMi / 0.621371192).toFixed(1));
   const recordedMiRounded = Number(totalRecordedMi.toFixed(1));
   const reconstructedMiRounded = Number(totalReconstructedMi.toFixed(1));
+  const transitMiRounded = Number(totalTransitMi.toFixed(1));
 
   const mergedRoute: MergedRouteGeoJSON = {
     type: "FeatureCollection",
@@ -685,13 +1214,16 @@ function main() {
       total_elevation_gain_ft: totalElevationGainFt,
       recorded_distance_mi: recordedMiRounded,
       reconstructed_distance_mi: reconstructedMiRounded,
+      ...(transitMiRounded > 0 ? { transit_distance_mi: transitMiRounded } : {}),
       day_count: chronicleDays.length,
+      ...(restDayCount > 0 ? { rest_day_count: restDayCount } : {}),
       svg_viewbox: [0, 0, svgWidth, svgHeight],
     },
     features,
   };
 
   const routeOutPath = path.join(REPO_ROOT, "static/tour/data/route.geojson");
+  const detailOutPath = path.join(REPO_ROOT, "static/tour/data/atlas-detail.json");
   const chronicleOutPath = path.join(REPO_ROOT, "data/tour/chronicle.json");
   const svgOutPath = path.join(REPO_ROOT, "templates/partials/tour-map.svg");
 
@@ -699,20 +1231,28 @@ function main() {
   writeFileSync(routeOutPath, JSON.stringify(mergedRoute, null, 2) + "\n");
 
   const doc: ChronicleDocument = {
-    title: "Cross-Country Bicycle Tour",
-    subtitle: "Potomac to Pacific — Field Dossier & Hypermedia Route Chronicle",
-    route_name: "North Potomac, MD → San Diego, CA",
+    title: metaCfg.title?.trim() || "Cross-Country Bicycle Tour",
+    subtitle:
+      metaCfg.subtitle?.trim() ||
+      "Potomac to Pacific — Field Dossier & Hypermedia Route Chronicle",
+    route_name: metaCfg.route_name?.trim() || "North Potomac, MD → San Diego, CA",
     date_range: `${formatDateDisplay(chronicleDays[0].date)} – ${formatDateDisplay(chronicleDays[chronicleDays.length - 1].date)}`,
-    media_base_url: "./media",
+    media_base_url: metaCfg.media_base_url?.trim() || "./media",
     intro:
-      "A coast-to-coast bicycle tour chronicle combining retroactively traced C&O/GAP and Ohio trail miles (dashed) with recorded RideWithGPS tracks (solid) all the way to the Pacific in San Diego.",
+      metaCfg.intro?.trim() ||
+      "A coast-to-coast bicycle tour chronicle combining retroactively traced C&O/GAP and trail miles (blue dashed), non-bike vehicle transit (green dashed), and recorded RideWithGPS tracks (solid terracotta) all the way to the Pacific in San Diego.",
     totals: {
       days: chronicleDays.length,
+      riding_days: ridingDayCount,
+      rest_days: restDayCount,
+      ...(totalGalleryPhotos > 0 ? { total_photos: totalGalleryPhotos } : {}),
+      ...(totalGalleryVideos > 0 ? { total_videos: totalGalleryVideos } : {}),
       distance_mi: totalDistMi,
       distance_km: totalDistKm,
       elevation_gain_ft: totalElevationGainFt,
       recorded_distance_mi: recordedMiRounded,
       reconstructed_distance_mi: reconstructedMiRounded,
+      ...(transitMiRounded > 0 ? { transit_distance_mi: transitMiRounded } : {}),
       states_crossed: statesCrossed,
     },
     days: chronicleDays,
@@ -725,13 +1265,15 @@ function main() {
     usStatesGeojsonPath: path.join(__dirname, "data/us-states.geojson"),
     route: mergedRoute,
     outSvgPath: svgOutPath,
+    outDetailJsonPath: detailOutPath,
   });
 
   console.log(
-    `[ingest-local-gpx] Built live route (${reconstructedFileCount} reconstructed + ${recordedFileCount} recorded GPX -> ${chronicleDays.length} riding days):\n` +
-      `  Total Distance : ${totalDistMi} mi (${reconstructedMiRounded} mi reconstructed + ${recordedMiRounded} mi recorded)\n` +
+    `[ingest-local-gpx] Built live route (${reconstructedFileCount} reconstructed/transit + ${recordedFileCount} recorded GPX -> ${ridingDayCount} riding days + ${restDayCount} zero/rest days):\n` +
+      `  Total Distance : ${totalDistMi} mi (${reconstructedMiRounded} mi reconstructed + ${recordedMiRounded} mi recorded + ${transitMiRounded} mi transit)\n` +
       `  Total Climbing : +${totalElevationGainFt.toLocaleString()} ft\n` +
       `  States Crossed : ${statesCrossed.join(" → ")}\n` +
+      `  Day TOML files : ${daysTomlDir} (${scaffoldedTomlCount} newly created, existing untouched)\n` +
       `  Remaining Gaps (>=5 mi): ${remainingGaps.length}`
   );
   for (const g of remainingGaps) {

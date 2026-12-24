@@ -1,0 +1,15 @@
+# September 25, 2026 — recorded (63.8 mi)
+# Track source: The_final_leg_of_Ohio_.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "The final leg of Ohio"
+location = "OH"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (The_final_leg_of_Ohio_.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

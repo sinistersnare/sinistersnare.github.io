@@ -1,0 +1,15 @@
+# October 17, 2026 — recorded (68.7 mi)
+# Track source: Jelly_to_Jai_Jai_on_10_17_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Jelly to Jai Jai"
+location = "IL → MO"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Jelly_to_Jai_Jai_on_10_17_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

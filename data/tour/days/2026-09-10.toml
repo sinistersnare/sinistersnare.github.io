@@ -1,0 +1,15 @@
+# September 10, 2026 — reconstructed (47.3 mi)
+# Track source: day_2_Pleasantville -_ Four Locks (76.2km).gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Pleasantville → Four Locks (C&O Canal)"
+location = "WV → MD"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (day_2_Pleasantville -_ Four Locks (76.2km).gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

@@ -1,0 +1,15 @@
+# October 24, 2026 — recorded (28.3 mi)
+# Track source: KT_+_Rock_Island_-__KC_on_10_24_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "KT + Rock Island → KC"
+location = "MO"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (KT_+_Rock_Island_-__KC_on_10_24_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""

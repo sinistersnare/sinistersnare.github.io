@@ -1,0 +1,15 @@
+# November 11, 2026 — recorded (63.9 mi)
+# Track source: Adrian_to_Tucumcari__on_11_11_26.gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "Adrian to Tucumcari"
+location = "TX → NM"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+Track log (Adrian_to_Tucumcari__on_11_11_26.gpx). Replace this placeholder with your daily notes, Supernote handwriting pages, phone logs, or photos.
+"""
