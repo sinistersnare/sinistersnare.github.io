@@ -1,0 +1,424 @@
+import type { DayMeta, RouteGeoJSON } from "./types";
+import type { GartMapElement } from "./components/gart-map";
+import type { GartTimelineElement } from "./components/gart-timeline";
+
+/**
+ * Coordinates two-way navigation between `<article id="day-XX">` entries,
+ * `<gart-map>`, and `<gart-timeline>`.
+ */
+export function initGartChronicle(): void {
+  const mapEl = document.querySelector<GartMapElement>("gart-map");
+  const timelineEl = document.querySelector<GartTimelineElement>("gart-timeline");
+  const activeBadge = document.querySelector<HTMLElement>(
+    "[data-active-day-badge]"
+  );
+  const gartShell = document.querySelector<HTMLElement>(".gart-shell");
+  const atlasPane = document.getElementById("atlas-pane");
+  const mobileMapBtn = document.querySelector<HTMLButtonElement>(
+    "[data-mobile-map-toggle]"
+  );
+  const mobileMapLabel = document.querySelector<HTMLElement>(
+    "[data-mobile-map-label]"
+  );
+  const mobileMq = window.matchMedia("(max-width: 1023px)");
+  let inlineAtlasHeight = 0;
+
+  const updateMobileMapBtnVisibility = () => {
+    if (!mobileMapBtn || !atlasPane) return;
+    if (!mobileMq.matches) {
+      mobileMapBtn.hidden = true;
+      return;
+    }
+    const isOverlayOpen = atlasPane.classList.contains("is-mobile-map-open");
+    if (!isOverlayOpen && atlasPane.offsetHeight > 0) {
+      inlineAtlasHeight = atlasPane.offsetHeight;
+    }
+    const threshold = Math.max(120, inlineAtlasHeight - 24);
+    mobileMapBtn.hidden = !isOverlayOpen && window.scrollY < threshold;
+  };
+
+  const setMobileMapOpen = (open: boolean) => {
+    if (!atlasPane || !mobileMapBtn) return;
+    const isOpen = open && mobileMq.matches;
+    if (isOpen && !atlasPane.classList.contains("is-mobile-map-open")) {
+      inlineAtlasHeight = atlasPane.offsetHeight || inlineAtlasHeight;
+      gartShell?.style.setProperty(
+        "--mobile-atlas-spacer",
+        `${inlineAtlasHeight}px`
+      );
+    }
+    atlasPane.classList.toggle("is-mobile-map-open", isOpen);
+    gartShell?.classList.toggle("has-mobile-map-open", isOpen);
+    mobileMapBtn.setAttribute("aria-expanded", String(isOpen));
+    if (mobileMapLabel) {
+      mobileMapLabel.textContent = isOpen ? "Close map ✕" : "Map ▾";
+    }
+    updateMobileMapBtnVisibility();
+  };
+
+  if (mobileMapBtn) {
+    mobileMapBtn.addEventListener("click", () => {
+      const nextOpen = !atlasPane?.classList.contains("is-mobile-map-open");
+      setMobileMapOpen(nextOpen);
+    });
+    window.addEventListener("scroll", updateMobileMapBtnVisibility, {
+      passive: true,
+    });
+    window.addEventListener("resize", updateMobileMapBtnVisibility, {
+      passive: true,
+    });
+    updateMobileMapBtnVisibility();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && atlasPane?.classList.contains("is-mobile-map-open")) {
+      setMobileMapOpen(false);
+    }
+  });
+
+  mobileMq.addEventListener("change", () => {
+    if (!mobileMq.matches) setMobileMapOpen(false);
+    updateMobileMapBtnVisibility();
+  });
+
+  const articles = Array.from(
+    document.querySelectorAll<HTMLElement>("article.day-entry[data-day]")
+  );
+  if (articles.length === 0) return;
+
+  const dayMetaById = new Map<string, DayMeta>();
+  const articleById = new Map<string, HTMLElement>();
+
+  for (const el of articles) {
+    const id = el.dataset.day!;
+    articleById.set(id, el);
+    dayMetaById.set(id, {
+      id,
+      dayNumber: Number(el.dataset.dayNumber || 0),
+      dateShort: el.dataset.dateShort || (el.dataset.dateDisplay || "").replace(/,\s*\d{4}$/, ""),
+      dateDisplay: el.dataset.dateDisplay || id,
+      location: el.dataset.location || "",
+      state: el.dataset.state || "",
+      states: (el.dataset.states || el.dataset.state || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      source:
+        el.dataset.source === "rest"
+          ? "rest"
+          : el.dataset.source === "mixed"
+            ? "mixed"
+            : el.dataset.source === "reconstructed"
+              ? "reconstructed"
+              : el.dataset.source === "transit"
+                ? "transit"
+                : "recorded",
+      distanceMi: Number(el.dataset.distanceMi || 0),
+      elevationFt: Number(el.dataset.elevationFt || 0),
+    });
+  }
+
+  let currentDayId: string | null = null;
+  let hasFocusedMap = false;
+  let suppressObserverUntil = 0;
+  let clearScrollLock: (() => void) | null = null;
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const activateDay = (
+    dayId: string,
+    opts:
+      | boolean
+      | { panToDay?: boolean; forcePan?: boolean; animate?: boolean } = true
+  ) => {
+    const meta = dayMetaById.get(dayId);
+    const resolved =
+      typeof opts === "boolean" ? { panToDay: opts } : opts;
+    if (!meta || (currentDayId === dayId && !resolved.forcePan)) return;
+    currentDayId = dayId;
+    if (resolved.panToDay !== false) {
+      hasFocusedMap = true;
+    }
+
+    articles.forEach((a) =>
+      a.classList.toggle("is-active-day", a.dataset.day === dayId)
+    );
+    mapEl?.setActiveDay(dayId, {
+      stateCodes: meta.states,
+      panToDay: resolved.panToDay,
+      forcePan: resolved.forcePan,
+      animate: resolved.animate,
+    });
+    timelineEl?.setActiveDay(meta);
+
+    if (activeBadge) {
+      activeBadge.textContent = meta.location
+        ? `${meta.dateShort} · ${meta.location}`
+        : meta.dateShort;
+    }
+  };
+
+  // Load simplified GeoJSON asynchronously for elevation sparkline & rich tooltips
+  const routeUrl =
+    mapEl?.getAttribute("data-route-url") || "/gart-assets/data/route.geojson";
+  fetch(routeUrl)
+    .then((res) => (res.ok ? (res.json() as Promise<RouteGeoJSON>) : null))
+    .then((route) => {
+      if (!route || !Array.isArray(route.features)) return;
+      mapEl?.setRouteFeatures(route.features.map((f) => f.properties));
+      timelineEl?.renderElevationSparkline(route);
+      if (currentDayId) {
+        const meta = dayMetaById.get(currentDayId);
+        if (meta) timelineEl?.setActiveDay(meta);
+      }
+    })
+    .catch(() => {
+      // Gracefully degrade (e.g., opened via file:// after Ctrl+S)
+    });
+
+  const lockObserverDuringScroll = (maxMs: number) => {
+    clearScrollLock?.();
+    suppressObserverUntil = performance.now() + maxMs;
+
+    const release = () => {
+      suppressObserverUntil = performance.now() + 80;
+      cleanup();
+    };
+    const releaseImmediate = () => {
+      suppressObserverUntil = 0;
+      cleanup();
+    };
+    const timer = window.setTimeout(cleanup, maxMs);
+    function cleanup() {
+      window.clearTimeout(timer);
+      window.removeEventListener("scrollend", release);
+      window.removeEventListener("wheel", releaseImmediate);
+      window.removeEventListener("touchstart", releaseImmediate);
+      clearScrollLock = null;
+    }
+
+    window.addEventListener("scrollend", release, { once: true });
+    window.addEventListener("wheel", releaseImmediate, { once: true, passive: true });
+    window.addEventListener("touchstart", releaseImmediate, { once: true, passive: true });
+    clearScrollLock = cleanup;
+  };
+
+  const scrollToArticle = (dayId: string, smooth: boolean) => {
+    const target = articleById.get(dayId);
+    if (!target) return;
+    const useSmooth = smooth && !prefersReducedMotion;
+    target.scrollIntoView({
+      behavior: (useSmooth ? "smooth" : "instant") as ScrollBehavior,
+      block: "start",
+    });
+  };
+
+  // Two-way Map/Timeline -> Scroll navigation
+  document.addEventListener("gart:select-day", (e) => {
+    const detail = (e as CustomEvent<{ dayId: string; origin?: string }>).detail;
+    const target = articleById.get(detail.dayId);
+    if (!target) return;
+
+    lockObserverDuringScroll(2500);
+    activateDay(detail.dayId, {
+      panToDay: true,
+      forcePan: true,
+      animate: true,
+    });
+
+    // Close mobile map overlay after selecting a day so the entry is immediately visible
+    if (atlasPane?.classList.contains("is-mobile-map-open")) {
+      setMobileMapOpen(false);
+    }
+
+    if (window.location.hash !== `#${detail.dayId}`) {
+      history.pushState({ dayId: detail.dayId }, "", `#${detail.dayId}`);
+    }
+    scrollToArticle(detail.dayId, true);
+  });
+
+  // Scroll -> Map/Timeline sync via IntersectionObserver
+  const visibleRatios = new Map<string, number>();
+
+  const pickMostVisible = () => {
+    if (performance.now() < suppressObserverUntil) return;
+
+    // At the top of the page (masthead), return cleanly to the Full US overview
+    if (window.scrollY <= 32) {
+      if (hasFocusedMap && mapEl?.isFollowEnabled()) {
+        hasFocusedMap = false;
+        mapEl.resetView();
+      }
+      return;
+    }
+
+    // If scrolled right near the bottom, activate the last day cleanly
+    if (
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 40
+    ) {
+      const last = articles[articles.length - 1];
+      if (last?.dataset.day) activateDay(last.dataset.day, true);
+      return;
+    }
+
+    let bestId: string | null = null;
+    let bestScore = -Infinity;
+    const viewportFocusY = window.innerHeight * 0.32;
+
+    for (const [id, ratio] of visibleRatios.entries()) {
+      if (ratio <= 0) continue;
+      const el = articleById.get(id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      const dist = Math.abs(rect.top - viewportFocusY);
+      const score = ratio * 200 - dist * 0.35;
+      if (score > bestScore) {
+        bestScore = score;
+        bestId = id;
+      }
+    }
+
+    if (bestId) {
+      const el = articleById.get(bestId);
+      const enteredMainView = el
+        ? el.getBoundingClientRect().top < window.innerHeight * 0.62
+        : false;
+      if (!hasFocusedMap) {
+        if (window.scrollY > 40 && enteredMainView) {
+          activateDay(bestId, { panToDay: true, forcePan: true, animate: true });
+        }
+      } else {
+        activateDay(bestId, true);
+      }
+    }
+  };
+
+  // Sync top-of-page Full US reset and initial scroll-into-Day-1 focus
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (performance.now() < suppressObserverUntil) return;
+      if (window.scrollY <= 32) {
+        if (hasFocusedMap && mapEl?.isFollowEnabled()) {
+          hasFocusedMap = false;
+          mapEl.resetView();
+        }
+      } else if (!hasFocusedMap && window.scrollY > 40) {
+        pickMostVisible();
+      }
+    },
+    { passive: true }
+  );
+
+  // Wire masthead state corridor links cleanly into smooth scroll + map focus
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element | null)?.closest<HTMLAnchorElement>(
+      "a.corridor-link[data-day]"
+    );
+    if (!link?.dataset.day) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    document.dispatchEvent(
+      new CustomEvent("gart:select-day", {
+        detail: { dayId: link.dataset.day, origin: "corridor" },
+      })
+    );
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const id = (entry.target as HTMLElement).dataset.day;
+        if (!id) continue;
+        if (entry.isIntersecting) {
+          visibleRatios.set(id, entry.intersectionRatio);
+        } else {
+          visibleRatios.delete(id);
+        }
+      }
+      pickMostVisible();
+    },
+    {
+      rootMargin: "-14% 0px -42% 0px",
+      threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+    }
+  );
+
+  // Activate initial day from URL fragment (snap immediately on load!) or Day 1 (full US view)
+  const initialHashId = window.location.hash.replace(/^#/, "");
+  if (initialHashId && dayMetaById.has(initialHashId)) {
+    suppressObserverUntil = performance.now() + 1000;
+    activateDay(initialHashId, {
+      panToDay: true,
+      forcePan: true,
+      animate: false,
+    });
+    const hashTarget = articleById.get(initialHashId);
+    if (hashTarget) {
+      requestAnimationFrame(() => {
+        hashTarget.scrollIntoView({
+          behavior: "instant" as ScrollBehavior,
+          block: "start",
+        });
+      });
+    }
+  } else if (articles[0]?.dataset.day) {
+    activateDay(articles[0].dataset.day, false);
+  }
+
+  for (const article of articles) {
+    observer.observe(article);
+  }
+
+  // Keep map & scroll synced on direct URL hash edits or browser Back/Forward
+  const syncFromLocationHash = () => {
+    const nextId = window.location.hash.replace(/^#/, "");
+    if (!nextId || !dayMetaById.has(nextId)) return;
+    lockObserverDuringScroll(2500);
+    activateDay(nextId, { panToDay: true, forcePan: true, animate: true });
+    scrollToArticle(nextId, true);
+  };
+  window.addEventListener("hashchange", syncFromLocationHash);
+  window.addEventListener("popstate", syncFromLocationHash);
+
+  // Suppress scroll-sync briefly when layout heights shift
+  document.addEventListener("gart:suppress-scroll-sync", (e) => {
+    const ms = Number((e as CustomEvent<{ ms?: number }>).detail?.ms ?? 350);
+    suppressObserverUntil = Math.max(suppressObserverUntil, performance.now() + ms);
+  });
+
+  // (Initial activation already ran before observer.observe above)
+
+  // Opportunistic offline Service Worker (production HTTPS only; unregister on localhost to prevent stale dev caches)
+  if ("serviceWorker" in navigator) {
+    const isLocalDev =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    if (isLocalDev) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => {
+          for (const reg of regs) reg.unregister();
+        })
+        .catch(() => {});
+      if ("caches" in window) {
+        caches
+          .keys()
+          .then((keys) => {
+            for (const k of keys) {
+              if (k.startsWith("gart-") || k.startsWith("tour-")) caches.delete(k);
+            }
+          })
+          .catch(() => {});
+      }
+    } else if (window.location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/gart-sw.js", { scope: "/gart" }).catch(() => {
+          // Non-fatal; page remains fully functional without SW
+        });
+      });
+    }
+  }
+}

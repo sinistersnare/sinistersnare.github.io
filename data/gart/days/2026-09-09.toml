@@ -1,0 +1,15 @@
+# September 9, 2026 — reconstructed (47.3 mi)
+# Track source: day_1_North Potomac -_ Pleasantville (76.2km).gpx
+# Edit any field below; re-running the GPX pipeline will NEVER overwrite this file.
+
+title = "North Potomac → Pleasantville (C&O Canal)"
+location = "MD"
+state = "MD"
+# camp = ""
+# weather = ""
+# summary = "" # Leave commented to auto-generate from route distance & elevation
+
+[[blocks]]
+type = "prose"
+text = """
+"""

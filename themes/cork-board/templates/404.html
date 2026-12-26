@@ -3,6 +3,11 @@
 {% block htmltitle %}404 · {{ config.title }}{% endblock htmltitle %}
 
 {% block content %}
+  <script>
+    if (location.pathname === "/gart/") {
+      location.replace("/gart" + location.search + location.hash);
+    }
+  </script>
   <div class="note missing">
     <h1>Not found</h1>
     <p>That note must've fallen off the board. Try the menu above.</p>

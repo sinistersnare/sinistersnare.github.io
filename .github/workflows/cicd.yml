@@ -31,8 +31,8 @@ jobs:
       - name: Install root devDependencies
         run: pnpm install --frozen-lockfile || pnpm install
 
-      - name: Build cork-board & tour TypeScript bundles
-        run: pnpm run build:cork:ts && pnpm run build:tour:ts
+      - name: Build cork-board & GART TypeScript bundles
+        run: pnpm run build:cork:ts && pnpm run build:gart:ts
 
       - name: Install React app dependencies (all)
         run: |
@@ -48,7 +48,7 @@ jobs:
 
       - name: Build static files
         id: build
-        run: zola build
+        run: zola build && pnpm run postbuild:gart
 
       - name: Move React app dist folders into public
         run: |
