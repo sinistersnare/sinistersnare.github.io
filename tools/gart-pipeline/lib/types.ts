@@ -156,6 +156,8 @@ export interface DayGalleryPhoto {
   height: number;
   alt: string;
   caption?: string;
+  map_x?: number;
+  map_y?: number;
 }
 
 export interface DayGalleryVideo {
@@ -172,6 +174,8 @@ export interface DayGalleryVideo {
   duration_sec: number;
   duration_label: string;
   caption?: string;
+  map_x?: number;
+  map_y?: number;
 }
 
 export type DayGalleryItem = DayGalleryPhoto | DayGalleryVideo;
@@ -214,6 +218,12 @@ export interface ChronicleDocument {
   /** Relative path (e.g. "./media") or CDN/R2 origin (e.g. "https://media.thedav.is/gart") */
   media_base_url: string;
   intro: string;
+  intro_handwriting?: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
   totals: {
     days: number;
     riding_days?: number;

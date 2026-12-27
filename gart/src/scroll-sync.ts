@@ -1,5 +1,5 @@
 import type { DayMeta, RouteGeoJSON } from "./types";
-import type { GartMapElement } from "./components/gart-map";
+import type { GartMapElement, MapPhotoPin } from "./components/gart-map";
 import type { GartTimelineElement } from "./components/gart-timeline";
 
 /**
@@ -126,11 +126,65 @@ export function initGartChronicle(): void {
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
+  const syncDayPhotosToMap = (dayId: string, overrideIndex?: number | null) => {
+    if (!mapEl) return;
+    if (!hasFocusedMap) {
+      mapEl.clearDayPhotos();
+      return;
+    }
+    const article = articleById.get(dayId);
+    const gallery = article?.querySelector<HTMLElement>("[data-day-gallery]");
+    if (!gallery) {
+      mapEl.clearDayPhotos();
+      return;
+    }
+    const thumbs = Array.from(
+      gallery.querySelectorAll<HTMLAnchorElement>("[data-filmstrip-item]")
+    );
+    const pins: MapPhotoPin[] = [];
+    for (let i = 0; i < thumbs.length; i++) {
+      const thumb = thumbs[i];
+      const rawX = thumb.dataset.mapX;
+      const rawY = thumb.dataset.mapY;
+      if (rawX == null || rawY == null) continue;
+      const x = Number(rawX);
+      const y = Number(rawY);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const kind = thumb.dataset.lightboxKind === "video" ? "video" : "photo";
+      const caption = (thumb.dataset.lightboxCaption || "").trim();
+      const timeLabel = (thumb.dataset.lightboxTime || "").trim();
+      const label = caption
+        ? timeLabel
+          ? `${timeLabel} · ${caption}`
+          : caption
+        : timeLabel
+          ? `${kind === "video" ? "Video" : "Photo"} ${i + 1} / ${thumbs.length} · ${timeLabel}`
+          : `${kind === "video" ? "Video" : "Photo"} ${i + 1} / ${thumbs.length}`;
+      pins.push({ index: i, x, y, label, kind });
+    }
+    const activeIdx =
+      overrideIndex !== undefined
+        ? overrideIndex
+        : Number(gallery.dataset.activeIndex ?? 0);
+    mapEl.setDayPhotos(dayId, pins, Number.isFinite(activeIdx) ? activeIdx : 0);
+  };
+
+  const clearStaleHash = () => {
+    if (!window.location.hash) return;
+    const targetUrl = window.location.pathname + window.location.search;
+    history.replaceState(null, "", targetUrl);
+  };
+
   const activateDay = (
     dayId: string,
     opts:
       | boolean
-      | { panToDay?: boolean; forcePan?: boolean; animate?: boolean } = true
+      | {
+          panToDay?: boolean;
+          forcePan?: boolean;
+          animate?: boolean;
+          fromHashOrClick?: boolean;
+        } = true
   ) => {
     const meta = dayMetaById.get(dayId);
     const resolved =
@@ -150,7 +204,17 @@ export function initGartChronicle(): void {
       forcePan: resolved.forcePan,
       animate: resolved.animate,
     });
+    syncDayPhotosToMap(dayId);
     timelineEl?.setActiveDay(meta);
+
+    if (
+      hasFocusedMap &&
+      !resolved.fromHashOrClick &&
+      window.location.hash &&
+      window.location.hash !== `#${dayId}`
+    ) {
+      clearStaleHash();
+    }
 
     if (activeBadge) {
       activeBadge.textContent = meta.location
@@ -225,6 +289,7 @@ export function initGartChronicle(): void {
       panToDay: true,
       forcePan: true,
       animate: true,
+      fromHashOrClick: true,
     });
 
     // Close mobile map overlay after selecting a day so the entry is immediately visible
@@ -246,8 +311,10 @@ export function initGartChronicle(): void {
 
     // At the top of the page (masthead), return cleanly to the Full US overview
     if (window.scrollY <= 32) {
+      clearStaleHash();
       if (hasFocusedMap && mapEl?.isFollowEnabled()) {
         hasFocusedMap = false;
+        mapEl.clearDayPhotos();
         mapEl.resetView();
       }
       return;
@@ -301,8 +368,10 @@ export function initGartChronicle(): void {
     () => {
       if (performance.now() < suppressObserverUntil) return;
       if (window.scrollY <= 32) {
+        clearStaleHash();
         if (hasFocusedMap && mapEl?.isFollowEnabled()) {
           hasFocusedMap = false;
+          mapEl.clearDayPhotos();
           mapEl.resetView();
         }
       } else if (!hasFocusedMap && window.scrollY > 40) {
@@ -375,13 +444,45 @@ export function initGartChronicle(): void {
   // Keep map & scroll synced on direct URL hash edits or browser Back/Forward
   const syncFromLocationHash = () => {
     const nextId = window.location.hash.replace(/^#/, "");
-    if (!nextId || !dayMetaById.has(nextId)) return;
+    if (!nextId) {
+      lockObserverDuringScroll(1200);
+      hasFocusedMap = false;
+      mapEl?.clearDayPhotos();
+      mapEl?.resetView();
+      window.scrollTo({
+        top: 0,
+        behavior: (prefersReducedMotion ? "instant" : "smooth") as ScrollBehavior,
+      });
+      return;
+    }
+    if (!dayMetaById.has(nextId)) return;
     lockObserverDuringScroll(2500);
-    activateDay(nextId, { panToDay: true, forcePan: true, animate: true });
+    activateDay(nextId, {
+      panToDay: true,
+      forcePan: true,
+      animate: true,
+      fromHashOrClick: true,
+    });
     scrollToArticle(nextId, true);
   };
   window.addEventListener("hashchange", syncFromLocationHash);
   window.addEventListener("popstate", syncFromLocationHash);
+
+  // Bidirectional Gallery <-> Map photo GPS pin sync
+  document.addEventListener("gart:photo-active", (e) => {
+    const detail = (e as CustomEvent<{ dayId?: string; index?: number }>).detail;
+    if (!detail?.dayId || typeof detail.index !== "number") return;
+    if (!hasFocusedMap || currentDayId !== detail.dayId) {
+      activateDay(detail.dayId, { panToDay: true, forcePan: !hasFocusedMap });
+    }
+    syncDayPhotosToMap(detail.dayId, detail.index);
+  });
+
+  document.addEventListener("gart:photo-preview", (e) => {
+    const detail = (e as CustomEvent<{ dayId?: string; index?: number | null }>).detail;
+    if (!detail?.dayId || !hasFocusedMap || currentDayId !== detail.dayId) return;
+    mapEl?.setActivePhoto(detail.dayId, detail.index ?? null, { preview: true });
+  });
 
   // Suppress scroll-sync briefly when layout heights shift
   document.addEventListener("gart:suppress-scroll-sync", (e) => {

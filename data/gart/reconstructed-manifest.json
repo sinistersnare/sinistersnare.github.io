@@ -1,5 +1,5 @@
 {
-  "notes": "Maps traced reconstructed GPX/GeoJSON files in tools/gart-pipeline/reconstructed/ to calendar dates and display titles. Add future gap fills (KS, NM, CA) here and re-run ingest-local-gpx.ts.",
+  "notes": "Maps traced reconstructed GPX/GeoJSON files in gart-local/raw/gpx-reconstructed/ to calendar dates and display titles. Add future gap fills here and re-run npm run gart:rebuild.",
   "entries": [
     {
       "date": "2026-09-09",
@@ -28,13 +28,14 @@
     },
     {
       "date": "2026-09-14",
-      "file": "day_6_Henry Clay Township -_ Whitsett (74.1km).gpx",
-      "title": "Henry Clay Township → Whitsett (GAP)"
+      "file": "day_6_Henry Clay Township -_ Van Meter.gpx",
+      "title": "Henry Clay Township → Van Meter (GAP)"
     },
     {
       "date": "2026-09-15",
       "file": "day_7_Whitsett -_ Pittsburgh (72.4km).gpx",
-      "title": "Whitsett → Pittsburgh (GAP Finish)"
+      "title": "Van Meter → Pittsburgh (GAP Finish)",
+      "clip_start": [40.17669, -79.76809]
     },
     {
       "date": "2026-09-17",

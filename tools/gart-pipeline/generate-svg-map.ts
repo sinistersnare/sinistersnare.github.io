@@ -501,6 +501,7 @@ export function generateSvgMap(options: GenerateSvgMapOptions): string {
     <g class="map-pins">
       ${routePins.join("\n      ")}
     </g>
+    <g class="map-photo-pins" data-map-photo-pins></g>
   </g>
 
   <g class="map-chrome" aria-hidden="true">

@@ -301,11 +301,18 @@ function formatTimeDisplay(hhmmss: string): string {
   return `${h12}:${mStr} ${suffix}`;
 }
 
+interface TakeoutCoordMeta {
+  lat?: number;
+  lon?: number;
+}
+
 function buildDayMediaGallery(
   rawItems: DayMediaItem[] | undefined,
   dayNumber: number,
   dateDisplay: string,
-  editorial?: DayEditorialToml
+  editorial?: DayEditorialToml,
+  takeoutMeta?: Record<string, TakeoutCoordMeta>,
+  projection?: ReturnType<typeof createAlbersContiguousUS>
 ): DayMediaGallery | undefined {
   if (!rawItems || rawItems.length === 0) return undefined;
   const excluded = new Set(editorial?.exclude_media ?? []);
@@ -318,6 +325,21 @@ function buildDayMediaGallery(
     if (excluded.has(item.filename) || excluded.has(item.id)) continue;
     const timeDisplay = formatTimeDisplay(item.time);
     const caption = captions[item.filename] ?? captions[item.id] ?? item.caption;
+    const coord = takeoutMeta?.[item.filename];
+    let mapCoords: { map_x: number; map_y: number } | undefined;
+    if (
+      projection &&
+      coord &&
+      typeof coord.lat === "number" &&
+      typeof coord.lon === "number" &&
+      Number.isFinite(coord.lat) &&
+      Number.isFinite(coord.lon)
+    ) {
+      const [mx, my] = projection.project(coord.lon, coord.lat);
+      if (Number.isFinite(mx) && Number.isFinite(my)) {
+        mapCoords = { map_x: mx, map_y: my };
+      }
+    }
     if (item.kind === "photo") {
       photoCount++;
       items.push({
@@ -334,6 +356,7 @@ function buildDayMediaGallery(
         height: item.height,
         alt: caption ?? `Field photo from ${dateDisplay} (${timeDisplay})`,
         ...(caption ? { caption } : {}),
+        ...(mapCoords ?? {}),
       });
     } else {
       videoCount++;
@@ -351,6 +374,7 @@ function buildDayMediaGallery(
         duration_sec: item.duration_sec,
         duration_label: item.duration_label,
         ...(caption ? { caption } : {}),
+        ...(mapCoords ?? {}),
       });
     }
   }
@@ -640,6 +664,7 @@ function main() {
   const metaTomlPath = path.join(REPO_ROOT, "data/gart/meta.toml");
   const mediaIndexPath = path.join(REPO_ROOT, "data/gart/generated/media-index.json");
   const supernoteIndexPath = path.join(REPO_ROOT, "data/gart/generated/supernote-index.json");
+  const takeoutMetaPath = path.join(REPO_ROOT, "data/gart/takeout-metadata.json");
   const mediaOutDir = path.join(REPO_ROOT, "static/gart-assets/media");
 
   writeStarterMetaToml(metaTomlPath);
@@ -654,6 +679,9 @@ function main() {
   const supernoteIndex: SupernoteIndex | null = existsSync(supernoteIndexPath)
     ? (JSON.parse(readFileSync(supernoteIndexPath, "utf8")) as SupernoteIndex)
     : null;
+  const takeoutMeta: Record<string, TakeoutCoordMeta> = existsSync(takeoutMetaPath)
+    ? (JSON.parse(readFileSync(takeoutMetaPath, "utf8")) as Record<string, TakeoutCoordMeta>)
+    : {};
 
   // Load all existing per-day editorial TOML files keyed by YYYY-MM-DD filename
   const editorialByDate = new Map<string, DayEditorialToml>();
@@ -839,7 +867,9 @@ function main() {
         mediaIndex?.by_date[date],
         dayNum,
         formatDateDisplay(date),
-        ed
+        ed,
+        takeoutMeta,
+        projection
       );
       if (media) {
         totalGalleryPhotos += media.photo_count;
@@ -1192,7 +1222,9 @@ function main() {
       mediaIndex?.by_date[date],
       dayNum,
       formatDateDisplay(date),
-      editorial
+      editorial,
+      takeoutMeta,
+      projection
     );
     if (media) {
       totalGalleryPhotos += media.photo_count;
@@ -1283,6 +1315,7 @@ function main() {
     intro:
       metaCfg.intro?.trim() ||
       "A coast-to-coast bicycle tour chronicle combining retroactively traced C&O/GAP and trail miles (blue dashed), non-bike vehicle transit (green dashed), and recorded RideWithGPS tracks (solid terracotta) all the way to the Pacific in San Diego.",
+    ...(supernoteIndex?.intro ? { intro_handwriting: supernoteIndex.intro } : {}),
     totals: {
       days: chronicleDays.length,
       riding_days: ridingDayCount,

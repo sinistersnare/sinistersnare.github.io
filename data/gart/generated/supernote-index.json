@@ -1,8 +1,14 @@
 {
-  "generated_at": "2026-12-26T18:06:20.901Z",
+  "generated_at": "2026-12-27T04:31:49.535Z",
   "total_kept_pngs": 113,
   "total_text_only": 0,
   "total_dropped": 3,
+  "intro": {
+    "src": "notes/gart-intro.png",
+    "width": 1200,
+    "height": 829,
+    "alt": "Handwritten Supernote introduction page"
+  },
   "by_date": {
     "2026-09-09": [
       {

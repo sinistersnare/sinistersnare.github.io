@@ -19,6 +19,32 @@
   <title>{{ chronicle.title }} — {{ config.title }}</title>
   <meta name="description" content="{{ page.description | default(value=chronicle.intro) }}" />
   <link rel="stylesheet" href="/gart-assets/css/gart.css?v={{ build_ts }}" />
+  <noscript>
+    <style>
+      .day-gallery--multi .hero-stage-figure {
+        display: none;
+      }
+      .day-gallery--multi .gallery-filmstrip {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 0.5rem;
+        padding: 0;
+      }
+      .day-gallery--multi .filmstrip-thumb {
+        width: 108px;
+        height: 108px;
+        opacity: 1;
+        border: 1px solid var(--paper-border);
+      }
+      .day-gallery--multi .filmstrip-thumb.is-active {
+        border-color: var(--paper-border);
+      }
+      .day-gallery--multi .filmstrip-thumb:hover,
+      .day-gallery--multi .filmstrip-thumb:focus-visible {
+        border-color: var(--ink);
+      }
+    </style>
+  </noscript>
 </head>
 <body id="top">
   <a class="skip-link" href="#chronicle-stream">Skip to chronicle</a>
@@ -143,20 +169,69 @@
         <h1 class="dossier-title">{{ chronicle.title }}</h1>
         <p class="dossier-subtitle">{{ chronicle.subtitle }}</p>
         {% set intro_paras = chronicle.intro | trim | split(pat="\n\n") %}
-        <div class="dossier-intro">
-          {{ intro_paras | first | markdown | safe }}
-          {% if intro_paras | length > 1 %}
-            <details class="intro-more">
-              <summary class="intro-more-toggle">
-                <span class="intro-more-open-label">read more ...</span>
-                <span class="intro-more-close-label">show less</span>
-              </summary>
-              <div class="intro-more-body">
-                {{ intro_paras | slice(start=1) | join(sep="\n\n") | markdown | safe }}
-              </div>
-            </details>
-          {% endif %}
-        </div>
+        {% if chronicle.intro_handwriting %}
+          {% set intro_sheet = chronicle.intro_handwriting %}
+          <div class="dossier-intro dossier-intro--notebook">
+            <div class="block-handwriting" data-notebook data-page-count="1" data-media-drawer>
+              <fieldset class="notebook-mode-tabs" data-notebook-tabs>
+                <legend class="sr-only">Notes view for introduction</legend>
+                <label class="notebook-tab">
+                  <input type="radio" name="log-mode-intro" value="transcript" checked />
+                  <span>Transcript</span>
+                </label>
+                <span class="notebook-tab-sep" aria-hidden="true">/</span>
+                <label class="notebook-tab">
+                  <input type="radio" name="log-mode-intro" value="handwritten" />
+                  <span>Handwritten</span>
+                </label>
+              </fieldset>
+              <figure class="supernote-sheet">
+                <div class="notebook-stage" data-notebook-stage>
+                  <div class="notebook-pages" data-notebook-pages>
+                    <div class="supernote-ink-surface" data-notebook-page="0">
+                      <a
+                        class="supernote-zoom-link"
+                        href="{{ media_base | safe }}/{{ intro_sheet.src | safe }}"
+                        data-lightbox-item
+                        data-lightbox-kind="photo"
+                        data-lightbox-paper="true"
+                        data-lightbox-src="{{ media_base | safe }}/{{ intro_sheet.src | safe }}"
+                        data-lightbox-alt="{{ intro_sheet.alt }}"
+                        data-lightbox-time="Introduction"
+                        data-lightbox-day-title="{{ chronicle.title }}"
+                      >
+                        <img
+                          src="{{ media_base | safe }}/{{ intro_sheet.src | safe }}"
+                          width="{{ intro_sheet.width }}"
+                          height="{{ intro_sheet.height }}"
+                          alt="{{ intro_sheet.alt }}"
+                          decoding="async"
+                        />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <details class="media-transcript notebook-transcript" data-notebook-transcript open>
+                  <summary>
+                    <span>Transcript</span>
+                    <span class="transcript-meta">Introduction</span>
+                  </summary>
+                  <div class="transcript-body">
+                    {% for para in intro_paras %}
+                      <p>{{ para | trim | markdown(inline=true) | safe }}</p>
+                    {% endfor %}
+                  </div>
+                </details>
+              </figure>
+            </div>
+          </div>
+        {% else %}
+          <div class="dossier-intro">
+            {% for para in intro_paras %}
+              <p>{{ para | trim | markdown(inline=true) | safe }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
         <nav class="dossier-corridor" aria-label="Jump to first day in each state">
           {% for st in chronicle.totals.state_anchors %}
             <a
@@ -216,7 +291,7 @@
               {% set hero_idx = day.media.hero_index | default(value=0) %}
               {% set hero = day.media.items | nth(n=hero_idx) %}
               <section
-                class="day-gallery"
+                class="day-gallery{% if day.media.total_count > 1 %} day-gallery--multi{% endif %}"
                 data-day-gallery
                 data-media-drawer
                 data-active-index="{{ hero_idx }}"
@@ -316,6 +391,7 @@
                         data-hero-jpg="{{ media_base | safe }}/{{ item.src_jpg_800 | safe }}"
                         data-width="{{ item.width }}"
                         data-height="{{ item.height }}"
+                        {% if item.map_x is defined and item.map_y is defined %}data-map-x="{{ item.map_x }}" data-map-y="{{ item.map_y }}"{% endif %}
                         aria-label="{{ item.caption | default(value='Photo at ' ~ item.time_display) }}"
                         aria-current="{% if loop.index0 == hero_idx %}true{% else %}false{% endif %}"
                       >
@@ -345,6 +421,7 @@
                         data-duration="{{ item.duration_label }}"
                         data-width="{{ item.width }}"
                         data-height="{{ item.height }}"
+                        {% if item.map_x is defined and item.map_y is defined %}data-map-x="{{ item.map_x }}" data-map-y="{{ item.map_y }}"{% endif %}
                         aria-label="{{ item.caption | default(value='Video (' ~ item.duration_label ~ ') at ' ~ item.time_display) }}"
                         aria-current="{% if loop.index0 == hero_idx %}true{% else %}false{% endif %}"
                       >
@@ -473,7 +550,7 @@
                 {% set first_sheet = block.pages | first %}
                 {% set page_count = block.pages | length %}
                 <div class="block-handwriting" data-notebook data-page-count="{{ page_count }}" data-media-drawer>
-                  <fieldset class="notebook-mode-tabs" data-notebook-tabs hidden>
+                  <fieldset class="notebook-mode-tabs" data-notebook-tabs>
                     <legend class="sr-only">Notes view for {{ day.date_display }}</legend>
                     <label class="notebook-tab">
                       <input type="radio" name="log-mode-{{ day.id }}" value="transcript" checked />
@@ -558,7 +635,7 @@
                       </div>
                     {% endif %}
 
-                    <details class="media-transcript notebook-transcript" data-notebook-transcript>
+                    <details class="media-transcript notebook-transcript" data-notebook-transcript open>
                       <summary>
                         <span>Transcript</span>
                         <span class="transcript-meta">

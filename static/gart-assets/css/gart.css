@@ -360,6 +360,8 @@ a:hover {
 
   .atlas-pane .map-canvas-frame {
     height: clamp(190px, 28dvh, 260px);
+    max-height: none;
+    aspect-ratio: auto;
     flex: 0 0 auto;
   }
 
@@ -397,7 +399,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
 }
 
@@ -468,7 +470,9 @@ a:hover {
 
 .map-canvas-frame {
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  aspect-ratio: 960 / 580;
+  max-height: calc(100dvh - var(--topbar-h) - 250px);
   min-height: 220px;
   border: 1px solid var(--paper-border);
   border-radius: var(--radius-sm);
@@ -1045,6 +1049,74 @@ a:hover {
   transform: scale(var(--map-marker-scale, 1));
 }
 
+/* Active-Day Photo GPS Breadcrumb Dots & Viewfinder Reticle */
+.map-photo-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.gart-map-host .map-photo-pin-inner,
+.gart-map-host .map-photo-reticle-inner {
+  transform-origin: 0 0;
+  transform: scale(var(--map-marker-scale, 1));
+}
+
+.map-photo-hit {
+  fill: transparent;
+}
+
+.map-photo-dot {
+  fill: color-mix(in srgb, var(--ink) 78%, var(--paper-surface));
+  stroke: var(--paper-surface);
+  stroke-width: 1.1;
+}
+
+.map-photo-pin:hover .map-photo-dot,
+.map-photo-pin:focus-visible .map-photo-dot,
+.map-photo-pin.is-hovered .map-photo-dot {
+  fill: var(--ink);
+  stroke-width: 1.5;
+}
+
+.map-photo-pin.is-active .map-photo-dot,
+.map-photo-pin.is-preview .map-photo-dot {
+  fill: var(--ink);
+}
+
+.map-photo-reticle {
+  pointer-events: none;
+}
+
+.map-photo-reticle[hidden] {
+  display: none;
+}
+
+.map-photo-reticle-casing {
+  fill: none;
+  stroke: var(--paper-surface);
+  stroke-width: 3.1;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.map-photo-reticle-brackets {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.map-photo-reticle.is-preview .map-photo-reticle-brackets {
+  stroke: var(--ink-muted);
+}
+
+.map-photo-reticle-dot {
+  fill: var(--ink);
+  stroke: var(--paper-surface);
+  stroke-width: 1.25;
+}
+
 .timeline-rail {
   overflow-x: auto;
   padding: 2px 0 0.25rem;
@@ -1242,6 +1314,10 @@ a:hover {
   font-size: 1.02rem;
   max-width: 62ch;
   color: var(--ink);
+}
+
+.dossier-intro--notebook {
+  max-width: none;
 }
 
 .dossier-intro p {
@@ -2219,6 +2295,51 @@ a:hover {
   line-height: 1.72;
   max-width: 64ch;
   color: var(--ink);
+}
+
+/* Pure-CSS Transcript / Handwritten toggle (works with JS completely disabled,
+   and also prevents any pre-JS flash of handwritten PNGs on initial paint) */
+@supports selector(:has(*)) {
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .supernote-sheet {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .notebook-stage {
+    display: none;
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .notebook-transcript {
+    margin-top: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .notebook-transcript > summary {
+    display: none;
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .transcript-body {
+    padding: 0.15rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1.02rem;
+    line-height: 1.72;
+    max-width: 64ch;
+    color: var(--ink);
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="handwritten"]:checked) .notebook-transcript {
+    display: none;
+  }
+}
+
+@supports not selector(:has(*)) {
+  .block-handwriting:not([data-notebook-enhanced]) .notebook-mode-tabs {
+    display: none;
+  }
 }
 
 .transcript-body p + p {

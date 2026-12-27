@@ -19,6 +19,9 @@ export function initGartGalleries(): void {
       gallery.dataset.multiItem = "true";
     }
 
+    const dayId =
+      gallery.closest<HTMLElement>("article[data-day]")?.dataset.day || "";
+    const filmstrip = gallery.querySelector<HTMLElement>("[data-filmstrip]");
     const photoLink = gallery.querySelector<HTMLAnchorElement>("[data-hero-photo-link]");
     const heroSource = gallery.querySelector<HTMLSourceElement>("[data-hero-source]");
     const heroImg = gallery.querySelector<HTMLImageElement>("[data-hero-img]");
@@ -102,6 +105,14 @@ export function initGartGalleries(): void {
         inline: "nearest",
         block: "nearest",
       });
+
+      if (dayId) {
+        document.dispatchEvent(
+          new CustomEvent("gart:photo-active", {
+            detail: { dayId, index },
+          })
+        );
+      }
     };
 
     thumbs.forEach((thumb, idx) => {
@@ -110,6 +121,41 @@ export function initGartGalleries(): void {
         e.preventDefault();
         selectItem(idx);
       });
+
+      const emitPreview = () => {
+        if (!dayId) return;
+        document.dispatchEvent(
+          new CustomEvent("gart:photo-preview", {
+            detail: { dayId, index: idx },
+          })
+        );
+      };
+      thumb.addEventListener("mouseenter", emitPreview);
+      thumb.addEventListener("focusin", emitPreview);
+    });
+
+    const clearPreview = () => {
+      if (!dayId) return;
+      document.dispatchEvent(
+        new CustomEvent("gart:photo-preview", {
+          detail: { dayId, index: null },
+        })
+      );
+    };
+    filmstrip?.addEventListener("mouseleave", clearPreview);
+    filmstrip?.addEventListener("focusout", (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && filmstrip.contains(next)) return;
+      clearPreview();
+    });
+
+    document.addEventListener("gart:select-photo", (e) => {
+      const detail = (e as CustomEvent<{ dayId?: string; index?: number }>).detail;
+      if (!dayId || detail?.dayId !== dayId) return;
+      const idx = Number(detail.index);
+      if (Number.isFinite(idx) && idx >= 0 && idx < thumbs.length) {
+        selectItem(idx);
+      }
     });
 
     gallery.addEventListener("gart:step", (e) => {

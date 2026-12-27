@@ -22,11 +22,19 @@ export interface SupernoteIndexItem {
   transcript: string;
 }
 
+export interface SupernoteIntroAsset {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface SupernoteIndex {
   generated_at: string;
   total_kept_pngs: number;
   total_text_only: number;
   total_dropped: number;
+  intro?: SupernoteIntroAsset;
   by_date: Record<string, SupernoteIndexItem[]>;
 }
 
@@ -94,13 +102,14 @@ async function convertSupernotePngAsync(
   outMediaRoot: string,
   relKey: string,
   inkHex = "#1b2229",
-  maxWidth = 1200
+  maxWidth = 1200,
+  crop?: string
 ): Promise<{ src: string; width: number; height: number }> {
   const absOut = path.join(outMediaRoot, relKey);
   mkdirSync(path.dirname(absOut), { recursive: true });
 
   if (!isUpToDate(inputPath, absOut)) {
-    await execFileAsync("magick", [
+    const args: string[] = [
       inputPath,
       "-background",
       "white",
@@ -108,6 +117,11 @@ async function convertSupernotePngAsync(
       "remove",
       "-alpha",
       "off",
+    ];
+    if (crop) {
+      args.push("-crop", crop, "+repage");
+    }
+    args.push(
       "-resize",
       `${maxWidth}x>`,
       "-colorspace",
@@ -131,8 +145,9 @@ async function convertSupernotePngAsync(
       "-strip",
       "-define",
       "png:compression-level=9",
-      absOut,
-    ]);
+      absOut
+    );
+    await execFileAsync("magick", args);
   }
 
   const { stdout } = await execFileAsync("magick", [
@@ -245,11 +260,32 @@ async function main() {
     sortedByDate[d] = byDate[d].sort((a, b) => a.page - b.page);
   }
 
+  // Optional handwritten introduction sheet (cropped to written portion)
+  let introAsset: SupernoteIntroAsset | undefined;
+  const introPngPath = path.join(pngSrcDir, "GART_Introduction.png");
+  if (existsSync(introPngPath)) {
+    const res = await convertSupernotePngAsync(
+      introPngPath,
+      outMediaRoot,
+      "notes/gart-intro.png",
+      "#1b2229",
+      1200,
+      "1404x970+0+0"
+    );
+    introAsset = {
+      src: res.src,
+      width: res.width,
+      height: res.height,
+      alt: "Handwritten Supernote introduction page",
+    };
+  }
+
   const index: SupernoteIndex = {
     generated_at: new Date().toISOString(),
     total_kept_pngs: keptPngPages.length,
     total_text_only: textOnlyPages.length,
     total_dropped: droppedCount,
+    ...(introAsset ? { intro: introAsset } : {}),
     by_date: sortedByDate,
   };
 

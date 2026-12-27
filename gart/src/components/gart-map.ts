@@ -6,6 +6,14 @@ interface Camera {
   k: number;
 }
 
+export interface MapPhotoPin {
+  index: number;
+  x: number;
+  y: number;
+  label: string;
+  kind: "photo" | "video";
+}
+
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 40;
 
@@ -25,6 +33,7 @@ function easeOutCubic(t: number): number {
 export class GartMapElement extends HTMLElement {
   private svg: SVGSVGElement | null = null;
   private viewport: SVGGElement | null = null;
+  private photoPinsLayer: SVGGElement | null = null;
   private frame: HTMLElement | null = null;
   private tooltip: HTMLElement | null = null;
   private followCheckbox: HTMLInputElement | null = null;
@@ -40,6 +49,13 @@ export class GartMapElement extends HTMLElement {
   private activeStateKey: string | null = null;
   private featureByDay = new Map<string, RouteFeatureProps>();
 
+  // Active-day photo GPS pins & viewfinder reticle state
+  private photoPinsDayId: string | null = null;
+  private photoPinsByIndex = new Map<number, { pin: MapPhotoPin; el: SVGGElement }>();
+  private photoReticleEl: SVGGElement | null = null;
+  private selectedPhotoIndex: number | null = null;
+  private previewPhotoIndex: number | null = null;
+
   // Pointer drag / pinch state
   private pointers = new Map<number, { x: number; y: number }>();
   private dragStart: { x: number; y: number; tx: number; ty: number } | null = null;
@@ -50,6 +66,7 @@ export class GartMapElement extends HTMLElement {
   connectedCallback(): void {
     this.svg = this.querySelector<SVGSVGElement>(".gart-map-svg");
     this.viewport = this.querySelector<SVGGElement>("[data-map-viewport]");
+    this.photoPinsLayer = this.querySelector<SVGGElement>("[data-map-photo-pins]");
     this.frame = this.querySelector<HTMLElement>("[data-map-frame]");
     this.tooltip = this.querySelector<HTMLElement>("[data-map-tooltip]");
     this.followCheckbox = this.querySelector<HTMLInputElement>("[data-map-follow]");
@@ -152,6 +169,145 @@ export class GartMapElement extends HTMLElement {
     for (const f of features) {
       this.featureByDay.set(f.day_id, f);
     }
+  }
+
+  /** Renders quiet GPS dots for the active day's media plus a crisp viewfinder reticle. */
+  public setDayPhotos(
+    dayId: string,
+    photos: MapPhotoPin[],
+    activeIndex: number | null = 0
+  ): void {
+    if (!this.photoPinsLayer) return;
+    if (this.photoPinsDayId === dayId && this.photoPinsByIndex.size === photos.length) {
+      this.setActivePhoto(dayId, activeIndex);
+      return;
+    }
+
+    this.clearDayPhotos();
+    if (photos.length === 0) return;
+
+    this.photoPinsDayId = dayId;
+    const ns = "http://www.w3.org/2000/svg";
+    const frag = document.createDocumentFragment();
+
+    for (const p of photos) {
+      const g = document.createElementNS(ns, "g");
+      g.setAttribute(
+        "class",
+        p.kind === "video" ? "map-photo-pin map-photo-pin--video" : "map-photo-pin"
+      );
+      g.setAttribute("data-photo-index", String(p.index));
+      g.setAttribute("transform", `translate(${p.x} ${p.y})`);
+      g.setAttribute("role", "button");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("aria-label", p.label);
+
+      const inner = document.createElementNS(ns, "g");
+      inner.setAttribute("class", "map-photo-pin-inner");
+
+      const hit = document.createElementNS(ns, "circle");
+      hit.setAttribute("class", "map-photo-hit");
+      hit.setAttribute("r", "6.5");
+
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("class", "map-photo-dot");
+      dot.setAttribute("r", "2.15");
+
+      inner.appendChild(hit);
+      inner.appendChild(dot);
+      g.appendChild(inner);
+      frag.appendChild(g);
+
+      this.photoPinsByIndex.set(p.index, { pin: p, el: g });
+    }
+
+    // Viewfinder reticle highlighting the selected or previewed photo
+    const reticle = document.createElementNS(ns, "g");
+    reticle.setAttribute("class", "map-photo-reticle");
+    reticle.setAttribute("aria-hidden", "true");
+    reticle.setAttribute("hidden", "");
+
+    const rInner = document.createElementNS(ns, "g");
+    rInner.setAttribute("class", "map-photo-reticle-inner");
+
+    const bracketsD =
+      "M -5.8,-2.3 L -5.8,-5.8 L -2.3,-5.8 " +
+      "M 2.3,-5.8 L 5.8,-5.8 L 5.8,-2.3 " +
+      "M 5.8,2.3 L 5.8,5.8 L 2.3,5.8 " +
+      "M -2.3,5.8 L -5.8,5.8 L -5.8,2.3";
+
+    const casing = document.createElementNS(ns, "path");
+    casing.setAttribute("class", "map-photo-reticle-casing");
+    casing.setAttribute("d", bracketsD);
+
+    const brackets = document.createElementNS(ns, "path");
+    brackets.setAttribute("class", "map-photo-reticle-brackets");
+    brackets.setAttribute("d", bracketsD);
+
+    const center = document.createElementNS(ns, "circle");
+    center.setAttribute("class", "map-photo-reticle-dot");
+    center.setAttribute("r", "2.1");
+
+    rInner.appendChild(casing);
+    rInner.appendChild(brackets);
+    rInner.appendChild(center);
+    reticle.appendChild(rInner);
+    frag.appendChild(reticle);
+
+    this.photoReticleEl = reticle;
+    this.photoPinsLayer.appendChild(frag);
+    this.setActivePhoto(dayId, activeIndex);
+  }
+
+  public clearDayPhotos(): void {
+    if (this.photoPinsLayer) {
+      this.photoPinsLayer.textContent = "";
+    }
+    this.photoPinsDayId = null;
+    this.photoPinsByIndex.clear();
+    this.photoReticleEl = null;
+    this.selectedPhotoIndex = null;
+    this.previewPhotoIndex = null;
+  }
+
+  public setActivePhoto(
+    dayId: string,
+    index: number | null,
+    opts?: { preview?: boolean }
+  ): void {
+    if (this.photoPinsDayId !== dayId) return;
+
+    if (opts?.preview) {
+      this.previewPhotoIndex = index;
+    } else {
+      this.selectedPhotoIndex = index;
+      this.previewPhotoIndex = null;
+    }
+
+    const displayIndex = this.previewPhotoIndex ?? this.selectedPhotoIndex;
+    const isPreviewing =
+      this.previewPhotoIndex !== null &&
+      this.previewPhotoIndex !== this.selectedPhotoIndex;
+
+    for (const [idx, entry] of this.photoPinsByIndex.entries()) {
+      entry.el.classList.toggle("is-active", idx === this.selectedPhotoIndex);
+      entry.el.classList.toggle("is-preview", isPreviewing && idx === displayIndex);
+    }
+
+    if (!this.photoReticleEl) return;
+    const activeEntry =
+      displayIndex !== null ? this.photoPinsByIndex.get(displayIndex) : undefined;
+    if (!activeEntry) {
+      this.photoReticleEl.setAttribute("hidden", "");
+      return;
+    }
+
+    this.photoReticleEl.removeAttribute("hidden");
+    this.photoReticleEl.classList.toggle("is-preview", isPreviewing);
+    this.photoReticleEl.setAttribute(
+      "transform",
+      `translate(${activeEntry.pin.x} ${activeEntry.pin.y})`
+    );
   }
 
   public isFollowEnabled(): boolean {
@@ -330,12 +486,36 @@ export class GartMapElement extends HTMLElement {
       this.tooltip.hidden = false;
     };
 
+    const showPhotoTip = (photoEl: SVGElement) => {
+      setHoveredDay(null);
+      this.svg
+        ?.querySelectorAll<SVGElement>(".map-photo-pin.is-hovered")
+        .forEach((el) => el.classList.remove("is-hovered"));
+      photoEl.classList.add("is-hovered");
+      if (!this.tooltip) return;
+      const idx = Number(photoEl.dataset.photoIndex);
+      const entry = this.photoPinsByIndex.get(idx);
+      this.tooltip.textContent =
+        entry?.pin.label || photoEl.getAttribute("aria-label") || "Photo";
+      this.tooltip.hidden = false;
+    };
+
     const hideTip = () => {
       setHoveredDay(null);
+      this.svg
+        ?.querySelectorAll<SVGElement>(".map-photo-pin.is-hovered")
+        .forEach((el) => el.classList.remove("is-hovered"));
       if (this.tooltip) this.tooltip.hidden = true;
     };
 
     this.svg.addEventListener("mouseover", (e) => {
+      const photoPin = (e.target as Element | null)?.closest<SVGElement>(
+        ".map-photo-pin"
+      );
+      if (photoPin) {
+        showPhotoTip(photoPin);
+        return;
+      }
       const target = (e.target as Element | null)?.closest<SVGElement>(
         ".map-pin, .route-seg-link"
       );
@@ -343,6 +523,17 @@ export class GartMapElement extends HTMLElement {
     });
 
     this.svg.addEventListener("mouseout", (e) => {
+      const photoPin = (e.target as Element | null)?.closest<SVGElement>(
+        ".map-photo-pin"
+      );
+      if (photoPin) {
+        const relPhoto = (e.relatedTarget as Element | null)?.closest<SVGElement>(
+          ".map-photo-pin"
+        );
+        if (relPhoto === photoPin) return;
+        hideTip();
+        return;
+      }
       const target = (e.target as Element | null)?.closest<SVGElement>(
         ".map-pin, .route-seg-link"
       );
@@ -357,6 +548,13 @@ export class GartMapElement extends HTMLElement {
     });
 
     this.svg.addEventListener("focusin", (e) => {
+      const photoPin = (e.target as Element | null)?.closest<SVGElement>(
+        ".map-photo-pin"
+      );
+      if (photoPin) {
+        showPhotoTip(photoPin);
+        return;
+      }
       const target = (e.target as Element | null)?.closest<SVGElement>(
         ".map-pin, .route-seg-link"
       );
@@ -365,10 +563,40 @@ export class GartMapElement extends HTMLElement {
 
     this.svg.addEventListener("focusout", () => hideTip());
 
+    const selectPhotoPin = (photoPin: SVGElement) => {
+      const idx = Number(photoPin.dataset.photoIndex);
+      if (!Number.isFinite(idx) || !this.photoPinsDayId) return;
+      this.setActivePhoto(this.photoPinsDayId, idx);
+      this.dispatchEvent(
+        new CustomEvent("gart:select-photo", {
+          bubbles: true,
+          detail: { dayId: this.photoPinsDayId, index: idx },
+        })
+      );
+    };
+
+    this.svg.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const photoPin = (e.target as Element | null)?.closest<SVGElement>(
+        ".map-photo-pin"
+      );
+      if (!photoPin) return;
+      e.preventDefault();
+      selectPhotoPin(photoPin);
+    });
+
     this.svg.addEventListener("click", (e) => {
       if (this.didDrag) {
         e.preventDefault();
         this.didDrag = false;
+        return;
+      }
+      const photoPin = (e.target as Element | null)?.closest<SVGElement>(
+        ".map-photo-pin"
+      );
+      if (photoPin) {
+        e.preventDefault();
+        selectPhotoPin(photoPin);
         return;
       }
       const link = (e.target as Element | null)?.closest<SVGAElement>(
@@ -400,7 +628,9 @@ export class GartMapElement extends HTMLElement {
     );
 
     frame.addEventListener("dblclick", (e) => {
-      const target = (e.target as Element | null)?.closest(".map-pin, .route-seg-link");
+      const target = (e.target as Element | null)?.closest(
+        ".map-photo-pin, .map-pin, .route-seg-link"
+      );
       if (target) return;
       const pt = this.clientToSvg(e.clientX, e.clientY);
       this.zoomAroundSvgPoint(pt.x, pt.y, 1.6, true);
