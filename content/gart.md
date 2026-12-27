@@ -1,10 +1,15 @@
 +++
 title = "Great American Road Trip (GART)"
-description = "Cross-country bicycle tour chronicle with route map, field logs, and roadside photography."
+description = "Notes, photos, and a map from a long long bicycle ride"
 template = "gart.html"
 slug = "gart"
 
 [extra]
+# Open Graph / social preview overrides (og:description uses `description` above).
+og_title = "Great American Road Trip"
+og_image = "https://thedav.is/gart-assets/og-image.jpg"
+og_image_alt = "Me and Gear finally at the Pacific Ocean"
+
 # Leave unset to use `media_base_url` from data/gart/generated/chronicle.json.
 # Set to e.g. "https://media.thedav.is/gart" to serve photos, notes, and videos from Cloudflare R2.
 # media_base_url = "https://media.thedav.is/gart"
