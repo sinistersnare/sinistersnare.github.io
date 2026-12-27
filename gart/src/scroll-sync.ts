@@ -239,6 +239,12 @@ export function initGartChronicle(): void {
     })
     .catch(() => {
       // Gracefully degrade (e.g., opened via file:// after Ctrl+S)
+      const sparkSlot = document.querySelector<HTMLElement>(
+        "[data-elevation-sparkline]"
+      );
+      if (sparkSlot && !sparkSlot.hasChildNodes()) {
+        sparkSlot.hidden = true;
+      }
     });
 
   const lockObserverDuringScroll = (maxMs: number) => {
