@@ -82,7 +82,7 @@ export function initGartChronicle(): void {
   });
 
   const articles = Array.from(
-    document.querySelectorAll<HTMLElement>("article.day-entry[data-day]")
+    document.querySelectorAll<HTMLElement>(".day-entry[data-day]")
   );
   if (articles.length === 0) return;
 

@@ -113,7 +113,7 @@ export function initGartLightbox(): void {
     e.preventDefault();
 
     const scope =
-      link.closest("[data-media-drawer]") ?? link.closest("article.day-entry");
+      link.closest("[data-media-drawer]") ?? link.closest(".day-entry");
     const links = scope
       ? Array.from(scope.querySelectorAll<HTMLAnchorElement>("a[data-lightbox-item]"))
       : [link];

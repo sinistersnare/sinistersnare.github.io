@@ -39,6 +39,7 @@ export function initGartNotebooks(): void {
 
   const allRadios: HTMLInputElement[] = [];
   const allDetails: HTMLDetailsElement[] = [];
+  const allSheets: HTMLElement[] = [];
 
   const applyGlobalMode = (
     mode: LogMode,
@@ -65,6 +66,9 @@ export function initGartNotebooks(): void {
     for (const details of allDetails) {
       details.open = openTranscripts;
     }
+    for (const sheet of allSheets) {
+      sheet.hidden = openTranscripts;
+    }
 
     if (persist) {
       saveMode(mode);
@@ -89,9 +93,15 @@ export function initGartNotebooks(): void {
     const transcriptDetails = notebook.querySelector<HTMLDetailsElement>(
       "details[data-notebook-transcript]"
     );
+    const sheet = notebook.querySelector<HTMLElement>(".supernote-sheet");
+    const transcriptSummary = transcriptDetails?.querySelector<HTMLElement>(
+      ":scope > summary"
+    );
 
     allRadios.push(...radios);
     if (transcriptDetails) allDetails.push(transcriptDetails);
+    if (sheet) allSheets.push(sheet);
+    if (transcriptSummary) transcriptSummary.hidden = true;
 
     const footer = notebook.querySelector<HTMLElement>("[data-notebook-footer]");
     const edgeBtns = Array.from(

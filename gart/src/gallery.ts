@@ -20,7 +20,7 @@ export function initGartGalleries(): void {
     }
 
     const dayId =
-      gallery.closest<HTMLElement>("article[data-day]")?.dataset.day || "";
+      gallery.closest<HTMLElement>(".day-entry[data-day]")?.dataset.day || "";
     const filmstrip = gallery.querySelector<HTMLElement>("[data-filmstrip]");
     const photoLink = gallery.querySelector<HTMLAnchorElement>("[data-hero-photo-link]");
     const heroSource = gallery.querySelector<HTMLSourceElement>("[data-hero-source]");
@@ -28,6 +28,7 @@ export function initGartGalleries(): void {
     const videoWrap = gallery.querySelector<HTMLElement>("[data-hero-video-wrap]");
     const heroVideo = gallery.querySelector<HTMLVideoElement>("[data-hero-video]");
     const videoExpandBtn = gallery.querySelector<HTMLButtonElement>("[data-hero-video-expand]");
+    if (videoExpandBtn) videoExpandBtn.hidden = false;
     const captionEl = gallery.querySelector<HTMLElement>("[data-hero-caption]");
     const metaEl = gallery.querySelector<HTMLElement>("[data-hero-meta]");
 

@@ -169,7 +169,8 @@
 
     <!-- Scrollable Chronological Stream -->
     <main id="chronicle-stream" class="chronicle-stream">
-      <header class="dossier-masthead">
+      <article class="chronicle-article">
+      <div class="dossier-opening">
         <h1 class="dossier-title">{{ chronicle.title }}</h1>
         <p class="dossier-subtitle">{{ chronicle.subtitle }}</p>
         {% set intro_paras = chronicle.intro | trim | split(pat="\n\n") %}
@@ -189,7 +190,7 @@
                   <span>Handwritten</span>
                 </label>
               </fieldset>
-              <figure class="supernote-sheet">
+              <figure class="supernote-sheet" hidden>
                 <div class="notebook-stage" data-notebook-stage>
                   <div class="notebook-pages" data-notebook-pages>
                     <div class="supernote-ink-surface" data-notebook-page="0">
@@ -215,18 +216,18 @@
                     </div>
                   </div>
                 </div>
-                <details class="media-transcript notebook-transcript" data-notebook-transcript open>
-                  <summary>
-                    <span>Transcript</span>
-                    <span class="transcript-meta">Introduction</span>
-                  </summary>
-                  <div class="transcript-body">
-                    {% for para in intro_paras %}
-                      <p>{{ para | trim | markdown(inline=true) | safe }}</p>
-                    {% endfor %}
-                  </div>
-                </details>
               </figure>
+              <details class="media-transcript notebook-transcript" data-notebook-transcript open>
+                <summary hidden>
+                  <span>Transcript</span>
+                  <span class="transcript-meta">Introduction</span>
+                </summary>
+                <div class="transcript-body">
+                  {% for para in intro_paras %}
+                    <p>{{ para | trim | markdown(inline=true) | safe }}</p>
+                  {% endfor %}
+                </div>
+              </details>
             </div>
           </div>
         {% else %}
@@ -236,7 +237,7 @@
             {% endfor %}
           </div>
         {% endif %}
-        <nav class="dossier-corridor" aria-label="Jump to first day in each state">
+        <nav class="dossier-corridor" role="navigation" aria-label="Jump to first day in each state">
           {% for st in chronicle.totals.state_anchors %}
             <a
               class="corridor-link"
@@ -246,11 +247,11 @@
             >{{ st.code }}</a>{% if not loop.last %}<span class="corridor-sep" aria-hidden="true"> &middot; </span>{% endif %}
           {% endfor %}
         </nav>
-      </header>
+      </div>
 
       <div class="days-stream">
         {% for day in chronicle.days %}
-        <article
+        <section
           id="{{ day.id }}"
           class="day-entry day-entry--{{ day.source }}"
           data-day="{{ day.id }}"
@@ -264,23 +265,23 @@
           data-distance-mi="{{ day.stats.distance_mi }}"
           data-elevation-ft="{{ day.stats.elevation_gain_ft }}"
         >
-          <header class="day-header">
+          <hgroup class="day-heading">
             <h2 class="day-title">
               <a href="#{{ day.id }}" class="day-anchor-link">
-                <time datetime="{{ day.date }}">{{ day.date_display }}</time>{% if day.location %}<span class="day-title-sep" aria-hidden="true"> &middot; </span><span class="day-title-state">{{ day.location }}</span>{% endif %}
+                <time datetime="{{ day.date }}">{{ day.date_display }}</time>{% if day.location %}<span class="day-title-sep"> &middot; </span><span class="day-title-state">{{ day.location }}</span>{% endif %}
               </a>
             </h2>
             {% if day.source == "rest" or day.camp or day.weather %}
-            <p class="day-subheader">
+            <p class="day-subline">
               {% if day.source == "rest" %}
                 <span class="day-sub-tag day-sub-tag--rest">Rest day</span>
               {% endif %}
               {% if day.camp %}
-                {% if day.source == "rest" %}<span class="day-sub-sep" aria-hidden="true">&middot;</span>{% endif %}
+                {% if day.source == "rest" %}<span class="day-sub-sep"> &middot; </span>{% endif %}
                 <span class="day-sub-meta">Camp: {{ day.camp }}</span>
               {% endif %}
               {% if day.weather %}
-                {% if day.source == "rest" or day.camp %}<span class="day-sub-sep" aria-hidden="true">&middot;</span>{% endif %}
+                {% if day.source == "rest" or day.camp %}<span class="day-sub-sep"> &middot; </span>{% endif %}
                 <span class="day-sub-meta">{{ day.weather }}</span>
               {% endif %}
             </p>
@@ -288,13 +289,13 @@
             {% if day.summary %}
             <p class="day-summary">{{ day.summary }}</p>
             {% endif %}
-          </header>
+          </hgroup>
 
           <div class="day-collage">
             {% if day.media and day.media.total_count > 0 %}
               {% set hero_idx = day.media.hero_index | default(value=0) %}
               {% set hero = day.media.items | nth(n=hero_idx) %}
-              <section
+              <div
                 class="day-gallery{% if day.media.total_count > 1 %} day-gallery--multi{% endif %}"
                 data-day-gallery
                 data-media-drawer
@@ -327,11 +328,10 @@
                             data-hero-img
                           />
                         </picture>
-                        <span class="hero-expand-badge" aria-hidden="true">&#x2922;</span>
                       </a>
                       <div class="hero-video-wrap" data-hero-video-wrap hidden>
                         <video controls preload="none" playsinline data-hero-video></video>
-                        <button type="button" class="hero-expand-badge hero-expand-btn" data-hero-video-expand aria-label="Open video in viewer" title="Open video in viewer">&#x2922;</button>
+                        <button type="button" class="hero-expand-badge hero-expand-btn" data-hero-video-expand aria-label="Open video in viewer" title="Open video in viewer" hidden>&#x2922;</button>
                       </div>
                     {% else %}
                       <a class="hero-photo-link" href="{{ media_base | safe }}/{{ hero.src_mp4 | safe }}" data-hero-photo-link hidden aria-label="Open full-size photo in viewer">
@@ -339,7 +339,6 @@
                           <source type="image/webp" srcset="" data-hero-source />
                           <img src="" alt="" loading="lazy" decoding="async" data-hero-img />
                         </picture>
-                        <span class="hero-expand-badge" aria-hidden="true">&#x2922;</span>
                       </a>
                       <div class="hero-video-wrap" data-hero-video-wrap>
                         <video
@@ -352,16 +351,23 @@
                           src="{{ media_base | safe }}/{{ hero.src_mp4 | safe }}"
                           data-hero-video
                         >
-                          <a href="{{ media_base | safe }}/{{ hero.src_mp4 | safe }}">Download video ({{ hero.duration_label }})</a>
+                          <img
+                            src="{{ media_base | safe }}/{{ hero.poster | safe }}"
+                            width="{{ hero.width }}"
+                            height="{{ hero.height }}"
+                            alt="{{ hero.caption | default(value='Video from ' ~ day.date_display) }}"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </video>
-                        <button type="button" class="hero-expand-badge hero-expand-btn" data-hero-video-expand aria-label="Open video in viewer" title="Open video in viewer">&#x2922;</button>
+                        <button type="button" class="hero-expand-badge hero-expand-btn" data-hero-video-expand aria-label="Open video in viewer" title="Open video in viewer" hidden>&#x2922;</button>
                       </div>
                     {% endif %}
                   </div>
 
                   <figcaption class="hero-caption-bar">
                     <span class="hero-caption-text" data-hero-caption>{{ hero.caption | default(value="") }}</span>
-                    <span class="hero-meta" data-hero-meta>
+                    <span class="hero-timestamp" data-hero-meta>
                       {{- hero.time_display -}}
                       {%- if hero.kind == "video" %} &middot; {{ hero.duration_label }}{% endif -%}
                       {%- if day.media.total_count > 1 %} &middot; {{ hero_idx + 1 }} / {{ day.media.total_count }}{% endif -%}
@@ -369,10 +375,10 @@
                   </figcaption>
                 </figure>
 
-                <div
+                <nav
                   class="gallery-filmstrip{% if day.media.total_count == 1 %} gallery-filmstrip--single{% endif %}"
+                  role="navigation"
                   data-filmstrip
-                  role="list"
                   aria-label="Select media from {{ day.date_display }}"
                 >
                   {% for item in day.media.items %}
@@ -381,7 +387,6 @@
                       <a
                         class="filmstrip-thumb{% if loop.index0 == hero_idx %} is-active{% endif %}"
                         href="{{ media_base | safe }}/{{ full_src | safe }}"
-                        role="listitem"
                         data-filmstrip-item
                         data-item-index="{{ loop.index0 }}"
                         data-lightbox-item
@@ -412,7 +417,6 @@
                       <a
                         class="filmstrip-thumb filmstrip-thumb--video{% if loop.index0 == hero_idx %} is-active{% endif %}"
                         href="{{ media_base | safe }}/{{ item.src_mp4 | safe }}"
-                        role="listitem"
                         data-filmstrip-item
                         data-item-index="{{ loop.index0 }}"
                         data-lightbox-item
@@ -441,8 +445,8 @@
                       </a>
                     {% endif %}
                   {% endfor %}
-                </div>
-              </section>
+                </nav>
+              </div>
             {% endif %}
 
             {% for block in day.blocks %}
@@ -566,7 +570,7 @@
                       <span>Handwritten</span>
                     </label>
                   </fieldset>
-                  <figure class="supernote-sheet">
+                  <figure class="supernote-sheet" hidden>
                     <div class="notebook-stage" data-notebook-stage>
                       <div class="notebook-pages" data-notebook-pages>
                         {% for sheet in block.pages %}
@@ -638,27 +642,27 @@
                         <button type="button" class="notebook-footer-btn" data-page-next>Next &rarr;</button>
                       </div>
                     {% endif %}
-
-                    <details class="media-transcript notebook-transcript" data-notebook-transcript open>
-                      <summary>
-                        <span>Transcript</span>
-                        <span class="transcript-meta">
-                          {% if page_count > 1 %}
-                            {{ page_count }} pages
-                          {% elif first_sheet.page_label %}
-                            {{ first_sheet.page_label }}
-                          {% endif %}
-                        </span>
-                      </summary>
-                      <div class="transcript-body">
-                        {% for sheet in block.pages %}
-                          {% for para in sheet.transcript | split(pat="\n\n") %}
-                            <p>{{ para | trim | markdown(inline=true) | safe }}</p>
-                          {% endfor %}
-                        {% endfor %}
-                      </div>
-                    </details>
                   </figure>
+
+                  <details class="media-transcript notebook-transcript" data-notebook-transcript open>
+                    <summary hidden>
+                      <span>Transcript</span>
+                      <span class="transcript-meta">
+                        {% if page_count > 1 %}
+                          {{ page_count }} pages
+                        {% elif first_sheet.page_label %}
+                          {{ first_sheet.page_label }}
+                        {% endif %}
+                      </span>
+                    </summary>
+                    <div class="transcript-body">
+                      {% for sheet in block.pages %}
+                        {% for para in sheet.transcript | split(pat="\n\n") %}
+                          <p>{{ para | trim | markdown(inline=true) | safe }}</p>
+                        {% endfor %}
+                      {% endfor %}
+                    </div>
+                  </details>
                 </div>
 
               {% elif block.type == "audio" %}
@@ -700,9 +704,10 @@
               {% endif %}
             </div>
           </footer>
-        </article>
+        </section>
         {% endfor %}
       </div>
+      </article>
 
       <footer class="dossier-colophon">
         <p>

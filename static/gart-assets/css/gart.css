@@ -1333,7 +1333,7 @@ a:hover {
   margin: 0 auto;
 }
 
-.dossier-masthead {
+.dossier-opening {
   padding-bottom: 2rem;
   border-bottom: 2px solid var(--ink);
   margin-bottom: 2.75rem;
@@ -1430,7 +1430,7 @@ a:hover {
   position: relative;
 }
 
-.day-header {
+.day-heading {
   margin-bottom: 1.25rem;
 }
 
@@ -1468,7 +1468,7 @@ a:hover {
   color: var(--accent-rest);
 }
 
-.day-subheader {
+.day-subline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1598,6 +1598,12 @@ a:hover {
   background: #14181b;
 }
 
+.hero-photo-link::after {
+  content: "\2922";
+  pointer-events: none;
+}
+
+.hero-photo-link::after,
 .hero-expand-badge {
   position: absolute;
   top: 0.55rem;
@@ -1621,6 +1627,12 @@ a:hover {
   cursor: pointer;
 }
 
+.hero-expand-badge[hidden] {
+  display: none;
+}
+
+.hero-stage:hover .hero-photo-link::after,
+.hero-photo-link:focus-visible::after,
 .hero-stage:hover .hero-expand-badge,
 .hero-expand-badge:focus-visible {
   opacity: 1;
@@ -1643,7 +1655,7 @@ a:hover {
   flex: 1 1 auto;
 }
 
-.hero-meta {
+.hero-timestamp {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -2063,6 +2075,10 @@ a:hover {
   overflow: hidden;
 }
 
+.supernote-sheet[hidden] {
+  display: none;
+}
+
 .notebook-stage {
   position: relative;
 }
@@ -2256,15 +2272,6 @@ a:hover {
 }
 
 .block-handwriting[data-notebook-mode="transcript"] .supernote-sheet {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
-}
-
-.block-handwriting[data-notebook-mode="transcript"] .notebook-stage,
-.block-handwriting[data-notebook-mode="transcript"] .notebook-footer-pager {
   display: none;
 }
 
@@ -2281,13 +2288,6 @@ a:hover {
    and also prevents any pre-JS flash of handwritten PNGs on initial paint) */
 @supports selector(:has(*)) {
   .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .supernote-sheet {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    overflow: visible;
-  }
-
-  .block-handwriting:not([data-notebook-enhanced]):has(input[value="transcript"]:checked) .notebook-stage {
     display: none;
   }
 
@@ -2311,6 +2311,10 @@ a:hover {
     color: var(--ink);
   }
 
+  .block-handwriting:not([data-notebook-enhanced]):has(input[value="handwritten"]:checked) .supernote-sheet[hidden] {
+    display: block;
+  }
+
   .block-handwriting:not([data-notebook-enhanced]):has(input[value="handwritten"]:checked) .notebook-transcript {
     display: none;
   }
@@ -2319,6 +2323,14 @@ a:hover {
 @supports not selector(:has(*)) {
   .block-handwriting:not([data-notebook-enhanced]) .notebook-mode-tabs {
     display: none;
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]) .supernote-sheet[hidden] {
+    display: block;
+  }
+
+  .block-handwriting:not([data-notebook-enhanced]) .notebook-transcript > summary[hidden] {
+    display: flex;
   }
 }
 
