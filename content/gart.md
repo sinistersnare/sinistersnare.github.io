@@ -1,6 +1,6 @@
 +++
 title = "Great American Road Trip (GART)"
-description = "Notes, photos, and a map from a long long bicycle ride"
+description = "Notes and photos from a bicycle tour across the country"
 template = "gart.html"
 slug = "gart"
 
