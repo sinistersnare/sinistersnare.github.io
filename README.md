@@ -54,14 +54,17 @@ pnpm run build
 What this does:
 
 - Builds all React apps in `applications/*` (emits each app’s `dist/`)
+- Bundles TypeScript for the cork-board homepage (`build:cork:ts`) and the GART chronicle (`build:gart:ts`)
 - Builds the Zola site into `public/`
-- Copies each app’s built files into `public/<app>/` so they’re served alongside the site
+- Copies each React app’s built files into `public/<app>/` and flattens `public/gart/index.html` → `public/gart.html` (`postbuild:gart`) so `/gart` serves cleanly without a trailing slash
 
 4. Serve locally
 
 ```bash
 pnpm run serve
 ```
+
+Uses `tools/serve-public.py` to mirror GitHub Pages' extensionless `.html` routing locally (so `http://127.0.0.1:1111/gart` works identically to production).
 
 Navigate to Site: http://127.0.0.1:1111/
 
@@ -73,10 +76,11 @@ zola check
 
 If you edit or add an app under `applications/`, check its README for information on developing it.
 
-Included apps:
+Included apps & custom pages:
 
-- applications/pdf-articulator — PDF editing demo embedded via Zola at /code/pdf-articulator/
-- applications/portfolio — React + Redux SPA with the Docent chatbot at /code/portfolio/
+- `applications/pdf-articulator` — PDF editing demo embedded via Zola at `/code/pdf-articulator/`
+- `applications/portfolio` — React + Redux SPA with the Docent chatbot at `/code/portfolio/`
+- `gart/` & `templates/gart.html` — Self-contained hypermedia chronicle for the Great American Road Trip at `/gart` (media hosted on Cloudflare R2 at `https://media.thedav.is/gart`). See [`tools/gart-pipeline/README.md`](tools/gart-pipeline/README.md) for data/media ingestion, redactions, themes, and R2 sync commands.
 
 ## Releasing The Site
 

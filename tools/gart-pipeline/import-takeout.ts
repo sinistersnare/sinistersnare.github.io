@@ -52,7 +52,7 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 
 function main() {
   const stagedRoot =
-    process.argv[2] ?? path.join(REPO_ROOT, "gart-local/raw/media");
+    process.argv[2] ?? path.join(REPO_ROOT, "tools/gart-local/raw/media");
   const outMetaPath = path.join(REPO_ROOT, "data/gart/takeout-metadata.json");
 
   if (!existsSync(stagedRoot)) {

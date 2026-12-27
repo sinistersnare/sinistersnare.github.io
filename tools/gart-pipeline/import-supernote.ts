@@ -188,9 +188,9 @@ async function main() {
   const mdPath =
     process.argv[2] ?? path.join(REPO_ROOT, "data/gart/supernote-transcripts.md");
   const pngSrcDir =
-    process.argv[3] ?? path.join(REPO_ROOT, "gart-local/raw/supernote-png");
+    process.argv[3] ?? path.join(REPO_ROOT, "tools/gart-local/raw/supernote-png");
   const outMediaRoot =
-    process.argv[4] ?? path.join(REPO_ROOT, "gart-local/r2-out");
+    process.argv[4] ?? path.join(REPO_ROOT, "tools/gart-local/r2-out");
   const outIndexPath = path.join(REPO_ROOT, "data/gart/generated/supernote-index.json");
 
   if (!existsSync(mdPath)) {

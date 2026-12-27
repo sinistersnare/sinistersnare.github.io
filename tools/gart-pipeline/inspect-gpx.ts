@@ -113,7 +113,7 @@ function localDateFromUtc(iso: string, lon: number): string {
 }
 
 const dir =
-  process.argv[2] ?? path.resolve(__dirname, "../../gart-local/raw/gpx-recorded");
+  process.argv[2] ?? path.resolve(__dirname, "../gart-local/raw/gpx-recorded");
 const states = loadStatePolygons();
 const files = readdirSync(dir)
   .filter((f) => f.toLowerCase().endsWith(".gpx"))

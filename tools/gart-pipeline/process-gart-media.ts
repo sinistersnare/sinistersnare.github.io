@@ -463,8 +463,8 @@ async function runPool<T, R>(
 }
 
 async function main() {
-  const srcDir = process.argv[2] ?? path.join(REPO_ROOT, "gart-local/raw/media");
-  const stagedRoot = process.argv[3] ?? path.join(REPO_ROOT, "gart-local/r2-out");
+  const srcDir = process.argv[2] ?? path.join(REPO_ROOT, "tools/gart-local/raw/media");
+  const stagedRoot = process.argv[3] ?? path.join(REPO_ROOT, "tools/gart-local/r2-out");
   const outIndexPath = path.join(REPO_ROOT, "data/gart/generated/media-index.json");
   const takeoutMetaPath = path.join(REPO_ROOT, "data/gart/takeout-metadata.json");
   const takeoutMeta: Record<string, TakeoutMediaMeta> = existsSync(takeoutMetaPath)

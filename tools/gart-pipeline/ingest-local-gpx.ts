@@ -653,8 +653,8 @@ function appendSupernoteBlocks(
 
 function main() {
   const localDir =
-    process.argv[2] ?? path.join(REPO_ROOT, "gart-local/raw/gpx-recorded");
-  const reconstructedDir = path.join(REPO_ROOT, "gart-local/raw/gpx-reconstructed");
+    process.argv[2] ?? path.join(REPO_ROOT, "tools/gart-local/raw/gpx-recorded");
+  const reconstructedDir = path.join(REPO_ROOT, "tools/gart-local/raw/gpx-reconstructed");
   const manifestPath = path.join(REPO_ROOT, "data/gart/reconstructed-manifest.json");
   const toleranceDeg = Number(process.argv[3] ?? 0.0005);
   const svgWidth = 960;
