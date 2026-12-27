@@ -1375,60 +1375,6 @@ a:hover {
   margin-top: 0.9rem;
 }
 
-.intro-more {
-  margin-top: 0.7rem;
-}
-
-.intro-more-toggle {
-  display: inline-block;
-  padding: 0 0 1px;
-  border: 0;
-  border-bottom: 1px dashed var(--paper-border);
-  background: transparent;
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-
-.intro-more-toggle::-webkit-details-marker {
-  display: none;
-}
-
-.intro-more-toggle:hover,
-.intro-more-toggle:focus-visible {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
-
-.intro-more-close-label {
-  display: none;
-}
-
-.intro-more[open] .intro-more-open-label {
-  display: none;
-}
-
-.intro-more[open] .intro-more-close-label {
-  display: inline;
-}
-
-.intro-more[open] .intro-more-toggle {
-  margin-bottom: 0.9rem;
-}
-
-.intro-more-body p {
-  margin: 0;
-}
-
-.intro-more-body p + p {
-  margin-top: 0.9rem;
-}
-
 .dossier-corridor {
   display: flex;
   flex-wrap: wrap;
@@ -1877,19 +1823,6 @@ a:hover {
 
 .lightbox-caption[hidden] {
   display: none;
-}
-
-@media (max-width: 640px) {
-  .media-preview-thumb {
-    width: 38px;
-    height: 38px;
-  }
-
-  .day-media-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 0.6rem;
-    padding: 0.65rem;
-  }
 }
 
 /* ---------- Flexible Mixed-Media Collage Blocks ---------- */
