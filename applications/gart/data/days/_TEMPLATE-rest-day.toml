@@ -30,7 +30,7 @@ Write about your rest day here.
 # > 14:00  Walked across the Clemente Bridge
 # """
 
-# Example Supernote handwritten note (drop raw PNG into tools/gart-pipeline/local/supernote/):
+# Example Supernote handwritten note (drop raw PNG into applications/gart/local/raw/supernote-png/):
 # [[blocks]]
 # type = "handwriting"
 #   [[blocks.pages]]
@@ -41,7 +41,7 @@ Write about your rest day here.
 #   Full searchable transcript of the handwritten page.
 #   """
 
-# Example photo (drop raw photo into tools/gart-pipeline/local/photos/):
+# Example photo (drop raw photo into applications/gart/local/raw/media/):
 # [[blocks]]
 # type = "photo"
 # layout = "wide"

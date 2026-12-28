@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "../..");
+const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 const MEDIA_EXTS = new Set([
   ".jpg",
@@ -52,8 +52,8 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 
 function main() {
   const stagedRoot =
-    process.argv[2] ?? path.join(REPO_ROOT, "tools/gart-local/raw/media");
-  const outMetaPath = path.join(REPO_ROOT, "data/gart/takeout-metadata.json");
+    process.argv[2] ?? path.join(REPO_ROOT, "applications/gart/local/raw/media");
+  const outMetaPath = path.join(REPO_ROOT, "applications/gart/data/takeout-metadata.json");
 
   if (!existsSync(stagedRoot)) {
     throw new Error(`Directory not found: ${stagedRoot}`);

@@ -1,4 +1,4 @@
-{% set chronicle = load_data(path="data/gart/generated/chronicle.json") %}
+{% set chronicle = load_data(path="applications/gart/data/generated/chronicle.json") %}
 {% set env_media_base = get_env(name="GART_MEDIA_BASE_URL", default="") %}
 {% if env_media_base != "" %}
   {% set media_base = env_media_base %}
@@ -675,11 +675,17 @@
                       </span>
                     </summary>
                     <div class="transcript-body">
-                      {% for sheet in block.pages %}
-                        {% for para in sheet.transcript | split(pat="\n\n") %}
+                      {% if block.transcript %}
+                        {% for para in block.transcript | split(pat="\n\n") %}
                           <p>{{ para | trim | markdown(inline=true) | safe }}</p>
                         {% endfor %}
-                      {% endfor %}
+                      {% else %}
+                        {% for sheet in block.pages %}
+                          {% for para in sheet.transcript | split(pat="\n\n") %}
+                            <p>{{ para | trim | markdown(inline=true) | safe }}</p>
+                          {% endfor %}
+                        {% endfor %}
+                      {% endif %}
                     </div>
                   </details>
                 </div>

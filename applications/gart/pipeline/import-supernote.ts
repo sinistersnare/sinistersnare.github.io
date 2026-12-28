@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "../..");
+const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 export interface SupernoteIndexItem {
   page: number;
@@ -20,6 +20,7 @@ export interface SupernoteIndexItem {
   height?: number;
   alt: string;
   transcript: string;
+  continues_paragraph?: boolean;
 }
 
 export interface SupernoteIntroAsset {
@@ -45,9 +46,10 @@ interface ParsedMdPage {
   kind: string;
   status: "keep" | "text-only" | "drop";
   transcript: string;
+  continues_paragraph: boolean;
 }
 
-/** Parses `data/gart/supernote-transcripts.md` into structured page entries. */
+/** Parses `applications/gart/data/supernote-transcripts.md` into structured page entries. */
 function parseTranscriptsMarkdown(md: string): ParsedMdPage[] {
   const sections = md.split(/(?=^## Page \d+\s+—\s+)/m).slice(1);
   const pages: ParsedMdPage[] = [];
@@ -70,6 +72,9 @@ function parseTranscriptsMarkdown(md: string): ParsedMdPage[] {
       | "text-only"
       | "drop";
 
+    const paraM = /^- \*\*Paragraph:\*\*\s*continue\b/im.exec(sec);
+    const continues_paragraph = Boolean(paraM);
+
     // Body starts after the metadata bullet block (first blank line after `- **...`)
     const lines = sec.split(/\r?\n/);
     let bodyStart = 1;
@@ -85,7 +90,7 @@ function parseTranscriptsMarkdown(md: string): ParsedMdPage[] {
     }
     const transcript = bodyLines.join("\n").trim();
 
-    pages.push({ page, file, date, kind, status, transcript });
+    pages.push({ page, file, date, kind, status, transcript, continues_paragraph });
   }
 
   return pages;
@@ -186,12 +191,12 @@ async function runPool<T, R>(
 
 async function main() {
   const mdPath =
-    process.argv[2] ?? path.join(REPO_ROOT, "data/gart/supernote-transcripts.md");
+    process.argv[2] ?? path.join(REPO_ROOT, "applications/gart/data/supernote-transcripts.md");
   const pngSrcDir =
-    process.argv[3] ?? path.join(REPO_ROOT, "tools/gart-local/raw/supernote-png");
+    process.argv[3] ?? path.join(REPO_ROOT, "applications/gart/local/raw/supernote-png");
   const outMediaRoot =
-    process.argv[4] ?? path.join(REPO_ROOT, "tools/gart-local/r2-out");
-  const outIndexPath = path.join(REPO_ROOT, "data/gart/generated/supernote-index.json");
+    process.argv[4] ?? path.join(REPO_ROOT, "applications/gart/local/r2-out");
+  const outIndexPath = path.join(REPO_ROOT, "applications/gart/data/generated/supernote-index.json");
 
   if (!existsSync(mdPath)) {
     throw new Error(`Transcript markdown not found: ${mdPath}`);
@@ -240,6 +245,7 @@ async function main() {
       height: res.height,
       alt: `Handwritten Supernote journal page ${p.page} (${p.date})`,
       transcript: p.transcript,
+      ...(p.continues_paragraph ? { continues_paragraph: true } : {}),
     });
   }
 
@@ -252,6 +258,7 @@ async function main() {
       page_label: `Notebook p. ${p.page}`,
       alt: `Journal entry from page ${p.page} (${p.date})`,
       transcript: p.transcript,
+      ...(p.continues_paragraph ? { continues_paragraph: true } : {}),
     });
   }
 

@@ -43,7 +43,7 @@ import { processAudio } from "./process-audio.ts";
 import { generateSvgMap } from "./generate-svg-map.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "../..");
+const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 const STATE_ABBR: Record<string, string> = {
   Alabama: "AL", Arizona: "AZ", Arkansas: "AR", California: "CA",
@@ -623,6 +623,22 @@ function isPlaceholderProse(block: DayBlock): boolean {
   );
 }
 
+function joinHandwritingTranscripts(pages: HandwritingAsset[]): string {
+  let out = "";
+  for (const pg of pages) {
+    const t = pg.transcript.trim();
+    if (!t) continue;
+    if (!out) {
+      out = t;
+    } else if (pg.continues_paragraph) {
+      out += " " + t;
+    } else {
+      out += "\n\n" + t;
+    }
+  }
+  return out;
+}
+
 function appendSupernoteBlocks(
   blocks: DayBlock[],
   items: SupernoteIndexItem[]
@@ -638,6 +654,7 @@ function appendSupernoteBlocks(
         alt: it.alt,
         page_label: it.page_label,
         transcript: it.transcript,
+        ...(it.continues_paragraph ? { continues_paragraph: true } : {}),
       });
     } else if (it.status === "text-only" && it.transcript.trim()) {
       for (const para of it.transcript.split(/\n{2,}/)) {
@@ -647,24 +664,28 @@ function appendSupernoteBlocks(
     }
   }
   if (pngPages.length > 0) {
-    blocks.push({ type: "handwriting", pages: pngPages });
+    blocks.push({
+      type: "handwriting",
+      pages: pngPages,
+      transcript: joinHandwritingTranscripts(pngPages),
+    });
   }
 }
 
 function main() {
   const localDir =
-    process.argv[2] ?? path.join(REPO_ROOT, "tools/gart-local/raw/gpx-recorded");
-  const reconstructedDir = path.join(REPO_ROOT, "tools/gart-local/raw/gpx-reconstructed");
-  const manifestPath = path.join(REPO_ROOT, "data/gart/reconstructed-manifest.json");
+    process.argv[2] ?? path.join(REPO_ROOT, "applications/gart/local/raw/gpx-recorded");
+  const reconstructedDir = path.join(REPO_ROOT, "applications/gart/local/raw/gpx-reconstructed");
+  const manifestPath = path.join(REPO_ROOT, "applications/gart/data/reconstructed-manifest.json");
   const toleranceDeg = Number(process.argv[3] ?? 0.0005);
   const svgWidth = 960;
   const svgHeight = 580;
 
-  const daysTomlDir = path.join(REPO_ROOT, "data/gart/days");
-  const metaTomlPath = path.join(REPO_ROOT, "data/gart/meta.toml");
-  const mediaIndexPath = path.join(REPO_ROOT, "data/gart/generated/media-index.json");
-  const supernoteIndexPath = path.join(REPO_ROOT, "data/gart/generated/supernote-index.json");
-  const takeoutMetaPath = path.join(REPO_ROOT, "data/gart/takeout-metadata.json");
+  const daysTomlDir = path.join(REPO_ROOT, "applications/gart/data/days");
+  const metaTomlPath = path.join(REPO_ROOT, "applications/gart/data/meta.toml");
+  const mediaIndexPath = path.join(REPO_ROOT, "applications/gart/data/generated/media-index.json");
+  const supernoteIndexPath = path.join(REPO_ROOT, "applications/gart/data/generated/supernote-index.json");
+  const takeoutMetaPath = path.join(REPO_ROOT, "applications/gart/data/takeout-metadata.json");
   const mediaOutDir = path.join(REPO_ROOT, "static/gart-assets/media");
 
   writeStarterMetaToml(metaTomlPath);
@@ -1120,7 +1141,7 @@ function main() {
     const dayPrimarySource: DaySource =
       daySources.length > 1 ? "mixed" : (daySources[0] ?? "recorded");
 
-    // Non-destructively scaffold data/gart/days/YYYY-MM-DD.toml if it doesn't exist yet
+    // Non-destructively scaffold applications/gart/data/days/YYYY-MM-DD.toml if it doesn't exist yet
     const dayTomlPath = path.join(daysTomlDir, `${date}.toml`);
     if (!existsSync(dayTomlPath)) {
       writeStarterDayToml(dayTomlPath, {
@@ -1281,7 +1302,7 @@ function main() {
 
   const routeOutPath = path.join(REPO_ROOT, "static/gart-assets/data/route.geojson");
   const detailOutPath = path.join(REPO_ROOT, "static/gart-assets/data/atlas-detail.json");
-  const chronicleOutPath = path.join(REPO_ROOT, "data/gart/generated/chronicle.json");
+  const chronicleOutPath = path.join(REPO_ROOT, "applications/gart/data/generated/chronicle.json");
   const svgOutPath = path.join(REPO_ROOT, "templates/partials/gart-map.svg");
 
   mkdirSync(path.dirname(routeOutPath), { recursive: true });

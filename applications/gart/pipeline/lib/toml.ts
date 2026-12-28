@@ -180,7 +180,7 @@ Write about your rest day here.
 # > 14:00  Walked across the Clemente Bridge
 # """
 
-# Example Supernote handwritten note (drop raw PNG into tools/gart-pipeline/local/supernote/):
+# Example Supernote handwritten note (drop raw PNG into applications/gart/local/raw/supernote-png/):
 # [[blocks]]
 # type = "handwriting"
 #   [[blocks.pages]]
@@ -191,7 +191,7 @@ Write about your rest day here.
 #   Full searchable transcript of the handwritten page.
 #   """
 
-# Example photo (drop raw photo into tools/gart-pipeline/local/photos/):
+# Example photo (drop raw photo into applications/gart/local/raw/media/):
 # [[blocks]]
 # type = "photo"
 # layout = "wide"
@@ -203,7 +203,7 @@ Write about your rest day here.
   writeFileSync(tplPath, content, "utf8");
 }
 
-/** Writes the top-level editable GART metadata file (`data/gart/meta.toml`) if missing. */
+/** Writes the top-level editable GART metadata file (`applications/gart/data/meta.toml`) if missing. */
 export function writeStarterMetaToml(metaPath: string): void {
   if (existsSync(metaPath)) return;
   mkdirSync(path.dirname(metaPath), { recursive: true });

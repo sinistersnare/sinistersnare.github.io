@@ -92,6 +92,7 @@ export interface HandwritingAsset {
   alt: string;
   page_label?: string;
   transcript: string;
+  continues_paragraph?: boolean;
 }
 
 export interface AudioAsset {
@@ -131,6 +132,7 @@ export type DayBlock =
   | {
       type: "handwriting";
       pages: HandwritingAsset[];
+      transcript?: string;
     }
   | {
       type: "audio";

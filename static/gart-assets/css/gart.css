@@ -1843,6 +1843,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 1.45rem;
+  min-width: 0;
 }
 
 .block-prose {
@@ -1949,6 +1950,32 @@ a:hover {
   letter-spacing: 0.02em;
 }
 
+.phone-note-body pre,
+.transcript-body pre {
+  margin: 0.85rem 0;
+  padding: 0.75rem 0.9rem;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--paper-border);
+  border-radius: var(--radius-sm);
+  background: var(--paper-surface) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  scrollbar-width: thin;
+}
+
+.phone-note-body pre code,
+.transcript-body pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+
 /* Photos & Photo Grids */
 .block-photo {
   margin: 0;
@@ -2006,6 +2033,7 @@ a:hover {
 .block-handwriting {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .notebook-mode-tabs {

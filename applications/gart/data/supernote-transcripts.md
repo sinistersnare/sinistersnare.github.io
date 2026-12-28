@@ -182,7 +182,7 @@ It rained this morning. A good challenge! I came out of it well, but my clothes 
 
 Hancock was a cute town. The bike shop was well supplied, and I got a pair of loafers to camp in (RIP my clogs). The one restaurant was 1) dog and old-timey themed 2) 2 restaurants and 3) pretty good! I forget the name, something Lou's. Oh, and 4) an antique store. There was a Sheetz but I've had my fill.
 
-Wow! A person! Coming in late! ...
+Wow! A person! Coming in late! • • •
 
 Now writing from my tent. Jeff came in around 6:45 (now 8), running out of light so he set up here.
 
@@ -281,6 +281,7 @@ We reached this campsite a bit after 6,
 - **Date:** 2026-09-14
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 then another group, and as the sun went down two young people, seemingly living out of the van in the adjacent parking lot, took the third adirondak. Geoff spoke to the first others and they said they are from Arkansas, stopping at Cumberland.
 
@@ -315,6 +316,7 @@ Geoff's penchant for bakeries was left unquenched in West Newton (?) a few miles
 - **Date:** 2026-09-15
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 but as you can tell, we (I at least) survived. We passed the Kennywood amusement park which looked... amusing.
 
@@ -475,6 +477,7 @@ I started proactively calling the FD and churches in Millersburg, all voice-mail
 - **Date:** 2026-09-20
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 looked at hotels. Nothing in Holmesville, boutiques for >$200 in Millersburg and a Holiday inn for $180. Almost 6:30 now... I look at my route and see that the campground I routed-to is only 2 miles past Millersburg. Voice-mail... that says to text! And lo! A response! $25 in a box at the site, whatever, and I steele myself - especially my knees... - for the next and last 8 miles.
 
@@ -511,6 +514,7 @@ I passed thru Mount Vernon which looked
 - **Date:** 2026-09-21
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 real lovely, but I wanted to make camp ASAP because it had been raining all day and I wanted to be done. I reached this place which is just a barn used for weddings that I can sleep outside of. But! We can hang out inside and shower, so maybe worth the $25. I am writing this on a table for the first time since like day 4!
 
@@ -606,7 +610,7 @@ Tomorrow is another 60 miles to the border! I will pass thru Dayton and replace 
 
 Today was a pretty good ride! I started out pretty slow on the trail to Dayton, just taking my time. I got passed by a mass of old cyclists, like 11 of them! Eventually I remembered to look up the REI and I was already a half hour's ride passed it, so I did not go. The band is working well enough I guess, and I took it off around 3pm and I was fine, maybe I'm healed? We will see...
 
-It was trails until Dayton ended, then highways. Eventually the trail picked back up, Wolf Creek Trail, and I took that and its offshoots for a good while. I had lunch in Brookville in a Mexican place that I tried to go to yesterday in Xenia! I guess the Xenia place is proof of the success of the first. Then, gluttenous as I am, I had a scoop of ice cream. Thus I was fueled!
+It was trails until Dayton ended, then highways. Eventually the trail picked back up, Wolf Creek Trail, and I took that and its offshoots for a good while. I had lunch in Brookville in a Mexican place that I tried to go to yesterday in Xenia! I guess the Xenia place is proof of the success of the first. Then, gluttonous as I am, I had a scoop of ice cream. Thus I was fueled!
 
 There was trail for a good while, but at around t-minus 20 miles, the WCT went a way that I could not follow, and farm roads took me quite a ways ahead.
 
@@ -651,6 +655,7 @@ Many miles later, my router decided it would be fun to take the unpaved diagonal
 - **Date:** 2026-09-26
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 at least...) I started singing to attempt to jostle any fauna that may be otherwise unaware of the oncoming apex predator and his steed, and lo something responded! To my surprise a very cute meow was coming from the corn! After a few seconds of searching I found the culprit, a kitten!
 
@@ -669,6 +674,7 @@ At that point there was still around 30 miles left of pretty-good-traffic
 - **Date:** 2026-09-26
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 country road. It was not so fun but the sheer quantity of corn and I think soy was... I mean it makes sense, but it was still cool.
 
@@ -839,6 +845,7 @@ Some light road riding took me back to the NPT, which was a nice 20 miles to Roc
 - **Date:** 2026-10-03
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 I had 2 recumbents behind me, and I had to work hard to maintain my lead!!!
 
@@ -875,6 +882,7 @@ Once I got to the campground it was 4pm -- 3pm actually due to time-zone change!
 - **Date:** 2026-10-04
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 Resort", which is a horrid name. There seems to be more mosquitos than dirt particles, so I set up my tent and then retreated to the town pub, Hanna Hub.
 
@@ -961,6 +969,7 @@ Having now spent a few days traveling around town, I am appreciating NYC more th
 - **Date:** 2026-10-09
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 multiple transfers on both buses and trains. Walking is intractably long. Even though I dreamed of living here when I was young, I think I made the right choice with NYC!
 
@@ -979,6 +988,7 @@ Now, I don't think I will change much about this trip, but it has been on my min
 - **Date:** 2026-10-09
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 suggested losing the phone. I find that to be a bit too artificial, and if I could, it wouldn't be satisfying. I'm not sure what I could do.
 
@@ -1021,6 +1031,7 @@ On Friday, it was dinner (thanks to Hannah for the 10/10 reccomendation that was
 - **Date:** 2026-10-11
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 then Karaoke for 3 hours!!! What a jam, I hope everyone had a great time.
 
@@ -1177,6 +1188,7 @@ Tomorrow I will reach ST Louis, 65 miles
 - **Date:** 2026-10-16
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 to Jai Jai's. Seems to be country roads in the morning, then city riding from 30 on. Maybe 3 nights max in the city, 2 probably.
 
@@ -1301,6 +1313,7 @@ Finally arriving, a guy who passed me on the trail was waiting - resting - and w
 - **Date:** 2026-10-22
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 to chat. He liked to hear my story, and was looking for someone to talk to about his relationship falling apart. He needed to break up with his girlfriend, and it seems he finally found the words and energy. Good luck Chris.
 
@@ -1369,6 +1382,7 @@ Afterward we biked to the state fairground entrance, took some selfies, and part
 - **Date:** 2026-10-24
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 following, and trying to be politically neutral in case I was a Democrat or something.
 
@@ -1465,6 +1479,7 @@ I, earlier in the day, engaged `[REDACTED]` about his penchant for getting banne
 - **Date:** 2026-10-27
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 of his debates. That got me to about 5am. At that point it was too late! At 7 I packed up and walked to this cafe to get some coffee. Good luck to me! Only 40 miles to Lawrence though!
 
@@ -1783,6 +1798,7 @@ Luckily Las Vegas is on the way to Denver, so I found a Motel and he dropped me 
 - **Date:** 2026-11-13
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 good! Geoff told me about fresh in-shell pecans but I did not think I would get to try one so soon! And what a weird situation to occur in!
 
@@ -1833,6 +1849,7 @@ Anyway I was on the shoulder and could not, for fear of my life, stop and take a
 - **Date:** 2026-11-14
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 and on to the Old Las Vegas Highway, climbing the Cañoncito at Apache Canyon. The 5 miles of downhill resluted in the next 10 miles of uphill. And it started to rain again. Luckily it never warmed up enough to remove my 2 layers of gloves or 2 layers of jackets.
 
@@ -1925,6 +1942,7 @@ Finally, after much slog through the windy hills, I reached Silver City. I stopp
 - **Date:** 2026-11-28
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 to no avail. Standing outside eating my chicken a man approached me, Bill ("like Clinton!"), and we chatted.
 
@@ -1941,6 +1959,7 @@ Shane is an avid hiker/biker, with an impressive list of completed trails tattoo
 - **Date:** 2026-11-28
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 he was not really looking to be a camp host but it was a fill-in-at-end-of-season type of thing, and he was very very happy to give back to the community, and he was a great host.
 
@@ -1999,6 +2018,7 @@ My ride through Tucson has mostly been
 - **Date:** 2026-12-02
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 through what I assume are the most economically depressed and sociologically downtrodden, vulgarized and lumpen areas. Lots of tramps, vagabonds, junkies, litter, detritus, disrespect for the ecology... The caffeine had really left me at that point. Decay is perennially on my mind.
 
@@ -2065,6 +2085,7 @@ CA car traffic is brutal. Every road after Jamul Drive has an alluringly empty b
 - **Date:** 2026-12-09
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 abruptly brake. Then sit. Repeat.
 
@@ -2081,6 +2102,7 @@ The hospital bureaucracy was comendably Taylorized and assembly-lineified. First
 - **Date:** 2026-12-09
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 was given a slip and told to wait until another person would return and tell me where to go. I sat for a few minutes, she returned, and told me to go down an outside corridor and to ring a door-bell to be let in. Once inside, another person behind a desk took further information from me, including my insurance card. She then told me to sit and wait and that she would need some signatures later. I sat and was called soon enough for triage. Height, weight, allergies, blood pressure, temperature, description of what had happened. Then back to sitting. A short while later I was sent to a small hospital room.
 
@@ -2097,6 +2119,7 @@ The nurse practitioner - doctor - came in soon thereafter. It was merely ugly ab
 - **Date:** 2026-12-09
 - **Kind:** continuation
 - **Status:** keep
+- **Paragraph:** continue
 
 but she felt no break. I declined an x-ray. Exit doctor.
 

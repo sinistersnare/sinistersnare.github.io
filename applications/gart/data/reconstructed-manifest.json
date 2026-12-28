@@ -1,5 +1,5 @@
 {
-  "notes": "Maps traced reconstructed GPX/GeoJSON files in tools/gart-local/raw/gpx-reconstructed/ to calendar dates and display titles. Add future gap fills here and re-run npm run gart:rebuild.",
+  "notes": "Maps traced reconstructed GPX/GeoJSON files in applications/gart/local/raw/gpx-reconstructed/ to calendar dates and display titles. Add future gap fills here and re-run npm run gart:rebuild.",
   "entries": [
     {
       "date": "2026-09-09",

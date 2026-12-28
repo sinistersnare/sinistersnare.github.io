@@ -13,4 +13,4 @@ applications/*/dist/
 *.log
 
 # Raw GART pipeline inputs & local R2 staging (never committed)
-tools/gart-local/
+applications/gart/local/

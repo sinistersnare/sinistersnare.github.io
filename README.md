@@ -80,7 +80,7 @@ Included apps & custom pages:
 
 - `applications/pdf-articulator` — PDF editing demo embedded via Zola at `/code/pdf-articulator/`
 - `applications/portfolio` — React + Redux SPA with the Docent chatbot at `/code/portfolio/`
-- `gart/` & `templates/gart.html` — Self-contained hypermedia chronicle for the Great American Road Trip at `/gart` (media hosted on Cloudflare R2 at `https://media.thedav.is/gart`). See [`tools/gart-pipeline/README.md`](tools/gart-pipeline/README.md) for data/media ingestion, redactions, themes, and R2 sync commands.
+- `applications/gart` — Self-contained hypermedia chronicle for the Great American Road Trip at `/gart` (rendered via `templates/gart.html`; media hosted on Cloudflare R2 at `https://media.thedav.is/gart`). See [`applications/gart/README.md`](applications/gart/README.md) for data/media ingestion, redactions, themes, and R2 sync commands.
 
 ## Releasing The Site
 

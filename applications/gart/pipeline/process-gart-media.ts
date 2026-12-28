@@ -8,7 +8,7 @@ import type { TakeoutMediaMeta } from "./import-takeout.ts";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "../..");
+const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 export interface DayPhotoItem {
   kind: "photo";
@@ -463,10 +463,10 @@ async function runPool<T, R>(
 }
 
 async function main() {
-  const srcDir = process.argv[2] ?? path.join(REPO_ROOT, "tools/gart-local/raw/media");
-  const stagedRoot = process.argv[3] ?? path.join(REPO_ROOT, "tools/gart-local/r2-out");
-  const outIndexPath = path.join(REPO_ROOT, "data/gart/generated/media-index.json");
-  const takeoutMetaPath = path.join(REPO_ROOT, "data/gart/takeout-metadata.json");
+  const srcDir = process.argv[2] ?? path.join(REPO_ROOT, "applications/gart/local/raw/media");
+  const stagedRoot = process.argv[3] ?? path.join(REPO_ROOT, "applications/gart/local/r2-out");
+  const outIndexPath = path.join(REPO_ROOT, "applications/gart/data/generated/media-index.json");
+  const takeoutMetaPath = path.join(REPO_ROOT, "applications/gart/data/takeout-metadata.json");
   const takeoutMeta: Record<string, TakeoutMediaMeta> = existsSync(takeoutMetaPath)
     ? (JSON.parse(readFileSync(takeoutMetaPath, "utf8")) as Record<string, TakeoutMediaMeta>)
     : {};

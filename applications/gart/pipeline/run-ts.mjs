@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Runs any TypeScript file under tools/gart-pipeline/ on ANY Node 18+ version
+ * Runs any TypeScript file under applications/gart/pipeline/ on ANY Node 18+ version
  * by stripping/bundling with the repo's already-installed `esbuild` (~6ms).
  * Places the temporary .mjs alongside the source script so `import.meta.url`
  * resolves identically to running the .ts file directly.
@@ -11,12 +11,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "../..");
+const repoRoot = path.resolve(__dirname, "../../..");
 const esbuildBin = path.join(repoRoot, "node_modules/.bin/esbuild");
 
 const [scriptArg, ...restArgs] = process.argv.slice(2);
 if (!scriptArg) {
-  console.error("Usage: node tools/gart-pipeline/run-ts.mjs <script.ts> [...args]");
+  console.error("Usage: node applications/gart/pipeline/run-ts.mjs <script.ts> [...args]");
   process.exit(1);
 }
 
