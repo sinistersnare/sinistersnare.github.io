@@ -20,21 +20,29 @@ export function initGartChronicle(): void {
   const mobileMapLabel = document.querySelector<HTMLElement>(
     "[data-mobile-map-label]"
   );
+  const topBarTopBtn = document.querySelector<HTMLAnchorElement>(
+    "[data-back-to-top]"
+  );
   const mobileMq = window.matchMedia("(max-width: 1023px)");
   let inlineAtlasHeight = 0;
 
-  const updateMobileMapBtnVisibility = () => {
-    if (!mobileMapBtn || !atlasPane) return;
-    if (!mobileMq.matches) {
-      mobileMapBtn.hidden = true;
-      return;
-    }
-    const isOverlayOpen = atlasPane.classList.contains("is-mobile-map-open");
-    if (!isOverlayOpen && atlasPane.offsetHeight > 0) {
+  const updateTopBarControlsVisibility = () => {
+    const isMobile = mobileMq.matches;
+    const isOverlayOpen = Boolean(
+      atlasPane?.classList.contains("is-mobile-map-open")
+    );
+    if (isMobile && atlasPane && !isOverlayOpen && atlasPane.offsetHeight > 0) {
       inlineAtlasHeight = atlasPane.offsetHeight;
     }
-    const threshold = Math.max(120, inlineAtlasHeight - 24);
-    mobileMapBtn.hidden = !isOverlayOpen && window.scrollY < threshold;
+    const mobileThreshold = Math.max(120, inlineAtlasHeight - 24);
+
+    if (mobileMapBtn && atlasPane) {
+      mobileMapBtn.hidden = !isMobile || (!isOverlayOpen && window.scrollY < mobileThreshold);
+    }
+    if (topBarTopBtn) {
+      const topThreshold = isMobile ? mobileThreshold : 240;
+      topBarTopBtn.hidden = window.scrollY < topThreshold;
+    }
   };
 
   const setMobileMapOpen = (open: boolean) => {
@@ -53,7 +61,7 @@ export function initGartChronicle(): void {
     if (mobileMapLabel) {
       mobileMapLabel.textContent = isOpen ? "Close map ✕" : "Map ▾";
     }
-    updateMobileMapBtnVisibility();
+    updateTopBarControlsVisibility();
   };
 
   if (mobileMapBtn) {
@@ -61,13 +69,16 @@ export function initGartChronicle(): void {
       const nextOpen = !atlasPane?.classList.contains("is-mobile-map-open");
       setMobileMapOpen(nextOpen);
     });
-    window.addEventListener("scroll", updateMobileMapBtnVisibility, {
+  }
+
+  if (mobileMapBtn || topBarTopBtn) {
+    window.addEventListener("scroll", updateTopBarControlsVisibility, {
       passive: true,
     });
-    window.addEventListener("resize", updateMobileMapBtnVisibility, {
+    window.addEventListener("resize", updateTopBarControlsVisibility, {
       passive: true,
     });
-    updateMobileMapBtnVisibility();
+    updateTopBarControlsVisibility();
   }
 
   document.addEventListener("keydown", (e) => {
@@ -78,7 +89,7 @@ export function initGartChronicle(): void {
 
   mobileMq.addEventListener("change", () => {
     if (!mobileMq.matches) setMobileMapOpen(false);
-    updateMobileMapBtnVisibility();
+    updateTopBarControlsVisibility();
   });
 
   const articles = Array.from(
@@ -368,6 +379,16 @@ export function initGartChronicle(): void {
     }
   };
 
+  const resetToTopOfChronicle = () => {
+    hasFocusedMap = false;
+    const firstId = articles[0]?.dataset.day;
+    if (firstId) {
+      activateDay(firstId, { panToDay: false, forcePan: false });
+    }
+    mapEl?.clearDayPhotos();
+    mapEl?.resetView();
+  };
+
   // Sync top-of-page Full US reset and initial scroll-into-Day-1 focus
   window.addEventListener(
     "scroll",
@@ -376,9 +397,7 @@ export function initGartChronicle(): void {
       if (window.scrollY <= 32) {
         clearStaleHash();
         if (hasFocusedMap && mapEl?.isFollowEnabled()) {
-          hasFocusedMap = false;
-          mapEl.clearDayPhotos();
-          mapEl.resetView();
+          resetToTopOfChronicle();
         }
       } else if (!hasFocusedMap && window.scrollY > 40) {
         pickMostVisible();
@@ -387,8 +406,27 @@ export function initGartChronicle(): void {
     { passive: true }
   );
 
-  // Wire masthead state corridor links cleanly into smooth scroll + map focus
+  // Wire masthead state corridor links and Back-to-top links cleanly
   document.addEventListener("click", (e) => {
+    const topLink = (e.target as Element | null)?.closest<HTMLAnchorElement>(
+      'a[href="#top"]'
+    );
+    if (topLink) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (atlasPane?.classList.contains("is-mobile-map-open")) {
+        setMobileMapOpen(false);
+      }
+      lockObserverDuringScroll(1200);
+      clearStaleHash();
+      resetToTopOfChronicle();
+      window.scrollTo({
+        top: 0,
+        behavior: (prefersReducedMotion ? "instant" : "smooth") as ScrollBehavior,
+      });
+      return;
+    }
+
     const link = (e.target as Element | null)?.closest<HTMLAnchorElement>(
       "a.corridor-link[data-day]"
     );
@@ -452,9 +490,7 @@ export function initGartChronicle(): void {
     const nextId = window.location.hash.replace(/^#/, "");
     if (!nextId) {
       lockObserverDuringScroll(1200);
-      hasFocusedMap = false;
-      mapEl?.clearDayPhotos();
-      mapEl?.resetView();
+      resetToTopOfChronicle();
       window.scrollTo({
         top: 0,
         behavior: (prefersReducedMotion ? "instant" : "smooth") as ScrollBehavior,

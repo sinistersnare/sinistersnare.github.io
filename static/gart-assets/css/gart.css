@@ -233,6 +233,40 @@ a:hover {
   font-weight: 600;
 }
 
+.top-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.top-bar-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  padding: 0.28rem 0.52rem;
+  border: 1px solid var(--paper-border);
+  border-radius: var(--radius-sm);
+  background: var(--paper-surface);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.top-bar-top-btn:hover,
+.top-bar-top-btn:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+
+.top-bar-top-btn[hidden] {
+  display: none;
+}
+
 .top-bar-map-btn {
   display: none;
 }
@@ -261,14 +295,17 @@ a:hover {
     margin-left: -0.35rem;
   }
 
+  .top-bar-actions {
+    max-width: calc(100% - 4.75rem);
+  }
+
   .top-bar-map-btn {
     appearance: none;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    margin-left: auto;
     min-width: 0;
-    max-width: 72vw;
+    flex: 0 1 auto;
     padding: 0.28rem 0.58rem;
     border: 1px solid var(--paper-border);
     border-radius: var(--radius-sm);
@@ -2514,27 +2551,6 @@ a:hover {
 .day-footer-link:hover {
   color: var(--accent-recorded);
   text-decoration: underline;
-}
-
-/* Colophon */
-.dossier-colophon {
-  margin-top: 4rem;
-  padding-top: 1.5rem;
-  border-top: 2px solid var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--ink-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.dossier-colophon p {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
 }
 
 /* Print / Static Archival Polish */

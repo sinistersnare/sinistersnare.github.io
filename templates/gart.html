@@ -85,19 +85,32 @@
       </div>
       {% endif %}
 
-      <button
-        type="button"
-        class="top-bar-map-btn"
-        data-mobile-map-toggle
-        aria-expanded="false"
-        aria-controls="atlas-pane"
-        hidden
-      >
-        <span class="top-bar-map-date" data-active-day-badge>
-          {{ chronicle.days[0].date_short }} &middot; {{ chronicle.days[0].location }}
-        </span>
-        <span class="top-bar-map-action" data-mobile-map-label>Map &#9662;</span>
-      </button>
+      <div class="top-bar-actions">
+        <a
+          class="top-bar-top-btn"
+          href="#top"
+          data-back-to-top
+          aria-label="Back to top"
+          hidden
+        >
+          <span aria-hidden="true">&uarr;</span>
+          <span>Top</span>
+        </a>
+
+        <button
+          type="button"
+          class="top-bar-map-btn"
+          data-mobile-map-toggle
+          aria-expanded="false"
+          aria-controls="atlas-pane"
+          hidden
+        >
+          <span class="top-bar-map-date" data-active-day-badge>
+            {{ chronicle.days[0].date_short }} &middot; {{ chronicle.days[0].location }}
+          </span>
+          <span class="top-bar-map-action" data-mobile-map-label>Map &#9662;</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -733,12 +746,6 @@
         {% endfor %}
       </div>
       </article>
-
-      <footer class="dossier-colophon">
-        <p>
-          <a href="#top">Back to top &uarr;</a>
-        </p>
-      </footer>
     </main>
   </div>
 
