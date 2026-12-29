@@ -12,5 +12,11 @@ applications/*/dist/
 .DS_Store
 *.log
 
+# Built TypeScript bundles (rebuilt by CI and `pnpm run build` / `gart:rebuild`)
+static/gart-assets/js/gart.js
+static/gart-assets/js/gart.js.map
+themes/cork-board/static/js/bundle.js
+themes/cork-board/static/js/bundle.js.map
+
 # Raw GART pipeline inputs & local R2 staging (never committed)
 applications/gart/local/
